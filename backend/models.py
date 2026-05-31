@@ -1,0 +1,127 @@
+from enum import Enum as PyEnum
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import Date, Integer, String, ForeignKey, Column, DateTime, Enum,func,FLOAT
+from sqlalchemy.orm import relationship
+
+db = SQLAlchemy();
+
+class Role(PyEnum):
+    admin = "admin"
+    company="company"
+    student="student"
+
+class ApprovalStatus(PyEnum):
+    pending = "pending"
+    approved = "approved"
+    closed = "closed"
+    rejected = "rejected"
+    shortlist = "shortlisted"
+
+class BlacklistStatus(PyEnum):
+    blacklisted = "blacklisted"
+    not_blacklisted = "not_blacklisted"
+    
+class Branch(PyEnum):
+    computer = "computer"
+    mechanical = "mehcanical"
+    civil = "civil"
+    it = "Information Technology"
+    AI_ML = "AI ML"
+    data_science = "Data Science"
+
+
+class User(db.Model):
+    __tablename__ = "users"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    email = Column(String(50), nullable=False, unique=True);
+    password = Column(String(200), nullable=False);
+    role = Column(Enum(Role, native_enum=False), nullable=False) #native_enum = false tells sqlalchemy to stroe roles as strings.
+
+    
+    #RABC #one to one relatioship
+    admin = relationship("Admin", backref="user", uselist=False)
+    company = relationship("Company", backref="user", uselist=False)
+    student = relationship("Student", backref="user", uselist=False)
+
+class Admin(db.Model):
+    
+    __tablename__ = "admin"
+    
+    admin_id =  Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column( Integer, ForeignKey("users.id"), unique=True, nullable=False)
+
+
+class Company(db.Model):
+    __tablename__ = "company"
+    company_id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column( Integer, ForeignKey("users.id"), unique=True, nullable=False)
+    company_name = Column(String(255), nullable=False)
+    hr_contact = Column(String(20))
+    profile = Column(String(255))
+    location= Column(String(255), default="No location")
+    website = Column(String(100), nullable=False, default="no website")
+    
+    blacklist_status = Column(Enum(BlacklistStatus, native_enum=False), nullable=False, default=BlacklistStatus.not_blacklisted)
+    approval_status = Column(Enum(ApprovalStatus, native_enum=False), nullable= False, default=ApprovalStatus.pending)
+    
+    #one to many
+    job_position = relationship("Job_position", backref="company")
+    placement = relationship("placement", backref="company")
+    
+class Student(db.Model):
+    __tablename__ = "student"
+    student_id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column( Integer, ForeignKey("users.id"), unique=True, nullable=False)
+    education = Column(String(255), nullable=False)
+    branch = Column(Enum(Branch, native_enum = False), nullable=False)
+    skills = Column(String(255), nullable=False)
+    resume_link = Column(String(255), nullable=False)
+    blacklist_status = Column(Enum(BlacklistStatus, native_enum=False), nullable=False, default=BlacklistStatus.not_blacklisted)
+
+    
+    #one to many
+    application = relationship("application", backref="student")
+
+
+class Job_position(db.Model):
+    __tablename__ = "job_position"
+    job_id = Column(Integer, primary_key=True, autoincrement=True)
+    company_id = Column(Integer, ForeignKey("company.company_id"), unique=True, nullable=False)
+    title = Column(String(100), nullable=False)
+    salary = Column(FLOAT, nullable=False)
+    job_description = Column(String(255))
+    
+    #one to many
+    placement = relationship("placement", backref="job_position")
+
+    
+class Application (db.Model):
+    __tablename__ = "application"
+    application_id =  Column(Integer, primary_key=True, autoincrement=True)
+    student_id = Column(Integer, ForeignKey("student.student_id"), nullable=False)
+    placement_id = Column(Integer, ForeignKey("placement.placement_id"),  nullable=False)
+    status = Column(Enum(ApprovalStatus, native_enum = False), default=ApprovalStatus.pending)
+    date = Column(DateTime, default=func.now())
+
+    
+class Placement(db.Model):
+    __tablename__ = "placement"
+    placement_id =  Column(Integer, primary_key= True, autoincrement= True)
+    company_id = Column(Integer, ForeignKey("company.company_id"), nullable=False)
+    job_id = Column(Integer, ForeignKey("job_position.job_id"), nullable=False)
+    joining_date= Column(Date, nullable=False)
+    blacklist_status = Column(Enum(BlacklistStatus, native_enum=False), nullable=False, default=BlacklistStatus.not_blacklisted)
+    skill_required= Column(String(255), nullable=False)
+    status = Column(Enum(ApprovalStatus, native_enum=False), nullable= False, default=ApprovalStatus.pending)
+    
+    #eligibility criteruia
+    CGPA = Column(Integer)
+    year = Column(Integer)
+    branch = Column(Enum(Branch, native_enum = False), nullable=False)
+    
+    application_deadline = Column(DateTime)
+    
+    #one to many
+    application = relationship("application", backref="placement")
+    
+
