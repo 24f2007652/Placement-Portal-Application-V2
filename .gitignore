@@ -216,3 +216,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+/instance
+/backend/instance
+/backend/seed_data.py

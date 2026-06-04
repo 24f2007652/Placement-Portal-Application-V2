@@ -1,0 +1,22 @@
+from flask_restful import Resource
+from flask import request
+from models import User
+from flask_jwt_extended import create_access_token
+
+class Login(Resource):
+    def get(self):
+        return {"message": "Welcome to login!"}
+    
+    def post(self):
+        data = request.get_json()
+        email = data.get('email')
+        password = data.get('password')
+        
+        user = User.query.filter_by(email=email).first()
+        if user and user.password == password:
+            access_token = create_access_token(identity=email)
+            return {"message": "Login Successful", "access_token": access_token, "role": user.role.value}, 200
+        else:
+            return {"message": "Invalid Credentials"}, 400
+
+

@@ -66,7 +66,7 @@ class Company(db.Model):
     
     #one to many
     job_position = relationship("Job_position", backref="company")
-    placement = relationship("placement", backref="company")
+    placement = relationship("Placement", backref="company")
     
 class Student(db.Model):
     __tablename__ = "student"
@@ -80,7 +80,7 @@ class Student(db.Model):
 
     
     #one to many
-    application = relationship("application", backref="student")
+    application = relationship("Application", backref="student")
 
 
 class Job_position(db.Model):
@@ -92,7 +92,7 @@ class Job_position(db.Model):
     job_description = Column(String(255))
     
     #one to many
-    placement = relationship("placement", backref="job_position")
+    placement = relationship("Placement", backref="job_position")
 
     
 class Application (db.Model):
@@ -122,6 +122,6 @@ class Placement(db.Model):
     application_deadline = Column(DateTime)
     
     #one to many
-    application = relationship("application", backref="placement")
+    application = relationship("Application", backref="placement")
     
 
