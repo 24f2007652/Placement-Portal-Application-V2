@@ -72,6 +72,7 @@ class Student(db.Model):
     __tablename__ = "student"
     student_id = Column(Integer, primary_key=True, autoincrement=True)
     user_id = Column( Integer, ForeignKey("users.id"), unique=True, nullable=False)
+    name = Column(String(255), nullable=False)
     education = Column(String(255), nullable=False)
     branch = Column(Enum(Branch, native_enum = False), nullable=False)
     skills = Column(String(255), nullable=False)

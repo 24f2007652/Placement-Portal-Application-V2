@@ -7,6 +7,11 @@ from flask_restful import Api
 from flask_jwt_extended import JWTManager
 from resources.Home import Home
 from resources.Login import Login
+from resources.Student import Student
+from resources.Admin import Admin
+from resources.Company import Company
+from resources.Student_register import StudentRegister
+from resources.Company_register import CompanyRegister
 
 app=Flask(__name__)
 
@@ -28,11 +33,17 @@ CORS(app)
 
 api.add_resource(Home, "/home")
 api.add_resource(Login, "/login")
+api.add_resource(Student, "/student")
+api.add_resource(Admin, "/admin")
+api.add_resource(Company, "/company")
+api.add_resource(StudentRegister, "/student_register")
+api.add_resource(CompanyRegister, "/company_register")
 
 with app.app_context():
     #db.drop_all()
     db.create_all()
     #seed_database()
+    Admin.create_admin()
 
 
 if __name__ == "__main__":
