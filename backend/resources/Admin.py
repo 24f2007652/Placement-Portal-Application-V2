@@ -1,6 +1,7 @@
 from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt_identity 
-from models import User, Role, db, Admin as AdminModel
+from models import User, Role, db, Admin as AdminModel, Company, Student, ApprovalStatus
+from flask import request
 
 class Admin(Resource):
     @jwt_required()
@@ -9,12 +10,42 @@ class Admin(Resource):
         print(f"Current User : {current_user}")
         user = User.query.filter_by(email = current_user).first()
         
+        #Fetching companies
+        companies = Company.query.all()
+        
         if user and user.role == Role.admin :
             return{
-                'message' : 'Welcome to Admin Dashboard!'
+                'message' : 'Welcome to Admin Dashboard!',
+                'companies' : [company.to_dict() for company in companies],                
             } , 200 
         return { 'message' : 'Access Denied. '}, 403
 
+    @jwt_required()
+    
+    def put(self, company_id):
+        current_user = get_jwt_identity()
+        user = User.query.filter_by(email = current_user).first()
+
+        if not user or user.role != Role.admin :
+                return { 'message' : 'Access Denied. '}, 403
+        
+        company = Company.query.filter_by(company_id = company_id).first()
+        
+        if not company:
+            return {'message' : 'Invalid Company'}, 403
+
+        data = request.get_json()
+        new_status = data.get('approval_status')
+        
+        if new_status not in ['pending', 'approved', 'rejected']:
+            return {'message' : 'Invalid Status'}, 403
+        
+        company.approval_status = ApprovalStatus[new_status]
+        db.session.commit()
+        
+        return {'message' : 'Approval status updated ',
+                'company' : company.company_name
+                }, 200
 
     @staticmethod
     def create_admin():

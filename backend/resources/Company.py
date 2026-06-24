@@ -12,7 +12,8 @@ class Company(Resource):
         company = CompanyModel.query.filter_by(user_id = user.id).first()
         if company and user.role == Role.company:
             return{
-                'message' : 'Weclome to Company Dashboard!'
+                'message' : 'Weclome to Company Dashboard!',
+                'approval_status' : company.approval_status.value,
                 
             } , 200
         return {'message' : 'Access Denied. '}, 403

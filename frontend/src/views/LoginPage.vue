@@ -45,6 +45,7 @@ export default{
                     this.$router.push('/admin');
                 }
                 else if(response.data.role == 'company'){
+                    localStorage.setItem('approval_status', response.data.approval_status);
                     this.$router.push('/company');
                 }
                 else if(response.data.role == 'student'){

@@ -68,6 +68,19 @@ class Company(db.Model):
     job_position = relationship("Job_position", backref="company")
     placement = relationship("Placement", backref="company")
     
+    
+    def to_dict(self):
+        return{
+            'company_id' : self.company_id,
+            'company_name' : self.company_name,
+            'hr_contact' : self.hr_contact,
+            'profile' : self.profile,
+            'location' : self.location,
+            'website' : self.website,
+            'approval_status' : self.approval_status.value,
+             
+        }
+    
 class Student(db.Model):
     __tablename__ = "student"
     student_id = Column(Integer, primary_key=True, autoincrement=True)

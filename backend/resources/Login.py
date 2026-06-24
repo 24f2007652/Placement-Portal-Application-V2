@@ -13,9 +13,23 @@ class Login(Resource):
         password = data.get('password')
         
         user = User.query.filter_by(email=email).first()
+        
+            
         if user and user.password == password:
             access_token = create_access_token(identity=email)
-            return {"message": "Login Successful", "access_token": access_token, "role": user.role.value}, 200
+            if user.role.value ==  "company":
+                
+                return {"message": "Login Successful",
+                         "access_token": access_token,
+                         "role": user.role.value,
+                         "approval_status": user.company.approval_status.value
+                        }, 200
+            
+            
+            return {"message": "Login Successful", 
+                    "access_token": access_token, 
+                    "role": user.role.value
+                    }, 200
         else:
             return {"message": "Invalid Credentials"}, 400
 
