@@ -1,6 +1,6 @@
 from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt_identity 
-from models import User, Role, db, Admin as AdminModel, Company, Student, ApprovalStatus
+from models import User, Role, db, Admin as AdminModel, Company, Student, ApprovalStatus,Job_position, Application
 from flask import request
 
 class Admin(Resource):
@@ -13,10 +13,25 @@ class Admin(Resource):
         #Fetching companies
         companies = Company.query.all()
         
+        #Feteching Students
+        students = Student.query.all()
+        
+        #Fetching counts
+        total_companies = Company.query.count()
+        total_students = Student.query.count()
+        total_job_positions = Job_position.query.count()
+        total_applications = Application.query.count()
+        
+        
         if user and user.role == Role.admin :
             return{
                 'message' : 'Welcome to Admin Dashboard!',
-                'companies' : [company.to_dict() for company in companies],                
+                'companies' : [company.to_dict() for company in companies],
+                'students' : [student.to_dict() for student in students],
+                'total_companies' : total_companies,
+                'total_students' : total_students,
+                'total_job_positions' : total_job_positions,
+                'total_applications' : total_applications,
             } , 200 
         return { 'message' : 'Access Denied. '}, 403
 

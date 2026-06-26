@@ -1,6 +1,6 @@
 from enum import Enum as PyEnum
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import Date, Integer, String, ForeignKey, Column, DateTime, Enum,func,FLOAT
+from sqlalchemy import Date, Integer, String, ForeignKey, Column, DateTime, Enum,func,FLOAT,Boolean
 from sqlalchemy.orm import relationship
 
 db = SQLAlchemy();
@@ -61,7 +61,7 @@ class Company(db.Model):
     location= Column(String(255), default="No location")
     website = Column(String(100), nullable=False, default="no website")
     
-    blacklist_status = Column(Enum(BlacklistStatus, native_enum=False), nullable=False, default=BlacklistStatus.not_blacklisted)
+    blacklist_status = Column(Boolean, default=False, nullable=False)
     approval_status = Column(Enum(ApprovalStatus, native_enum=False), nullable= False, default=ApprovalStatus.pending)
     
     #one to many
@@ -78,6 +78,7 @@ class Company(db.Model):
             'location' : self.location,
             'website' : self.website,
             'approval_status' : self.approval_status.value,
+            'blacklist_status' : self.blacklist_status
              
         }
     
@@ -90,13 +91,22 @@ class Student(db.Model):
     branch = Column(Enum(Branch, native_enum = False), nullable=False)
     skills = Column(String(255), nullable=False)
     resume_link = Column(String(255), nullable=False)
-    blacklist_status = Column(Enum(BlacklistStatus, native_enum=False), nullable=False, default=BlacklistStatus.not_blacklisted)
+    blacklist_status = Column(Boolean, default=False, nullable=False)
 
     
     #one to many
     application = relationship("Application", backref="student")
 
-
+    def to_dict(self):
+        return{
+            'student_id' : self.student_id,
+            'student_name' : self.name,
+            'education' : self.education,
+            'branch' : self.branch.value,
+            'skills' : self.skills,
+            'resume_link' : self.resume_link,
+            'blacklist_status' : self.blacklist_status,
+        }
 class Job_position(db.Model):
     __tablename__ = "job_position"
     job_id = Column(Integer, primary_key=True, autoincrement=True)

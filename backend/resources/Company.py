@@ -1,6 +1,8 @@
 from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt_identity
-from models import User, Role, Company as CompanyModel
+from models import User, Role, Company as CompanyModel,db
+from flask import request
+
 
 class Company(Resource):
     @jwt_required()
@@ -18,4 +20,39 @@ class Company(Resource):
             } , 200
         return {'message' : 'Access Denied. '}, 403
 
-   
+    @jwt_required()
+    
+    def put(self, company_id):
+        
+        
+        current_user  = get_jwt_identity()
+        print(f"Current user:  {current_user}")
+        user = User.query.filter_by(email = current_user). first()
+        if not user or user.role !=Role.admin:
+            return{
+                'message' : 'Access Denied '
+            }, 403
+            
+
+        company = CompanyModel.query.filter_by(company_id = company_id).first()
+        #print(company)
+        
+        
+        if not company:
+            return {
+                'message' : 'Invalid Company'
+            }, 403
+            
+        data  = request.get_json()
+        
+        try:
+            if data.get('blacklist_status') is not None:
+                company.blacklist_status = data.get('blacklist_status')
+            
+            db.session.commit()
+        
+        except Exception as e :
+            db.session.rollback()
+            return {
+                'message': f'Error updating  company : {str(e)}'
+            }, 500

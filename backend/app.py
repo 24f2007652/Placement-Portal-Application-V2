@@ -33,9 +33,9 @@ CORS(app)
 
 api.add_resource(Home, "/home")
 api.add_resource(Login, "/login")
-api.add_resource(Student, "/student")
+api.add_resource(Student, "/student", "/student/<int:student_id>")
 api.add_resource(Admin, "/admin", "/admin/company/<int:company_id>")
-api.add_resource(Company, "/company")
+api.add_resource(Company, "/company", "/company/<int:company_id>")
 api.add_resource(StudentRegister, "/student_register")
 api.add_resource(CompanyRegister, "/company_register")
 
