@@ -1,5 +1,13 @@
+<script setup>
+import placement_form from '@/components/placement_form.vue'
+</script>
+
 <template>
   <h1>Company Dashboard</h1>
+  <button @click="toggleForm()" >New Drive</button>
+
+
+  <placement_form v-if="showform"/>
 
   <h1 v-if="showPendingStatus">Approval Status Pending</h1>
 </template>
@@ -11,6 +19,7 @@ export default {
   data() {
     return {
       approval_status: localStorage.getItem('approval_status'),
+      showform:false,
     }
   },
   methods: {
@@ -40,6 +49,10 @@ export default {
         alert('Your approval is still pending. Please wait for the admin to approve your account.')
       }
     },
+
+    toggleForm() {
+      this.showform = !this.showform;
+    },
   },
 
   computed: {
@@ -51,6 +64,12 @@ export default {
   mounted() {
     this.checkUser()
     this.getdetails()
-  }
+  },
+
+  components: {
+    placement_form,
+  },
+
+
 }
 </script>

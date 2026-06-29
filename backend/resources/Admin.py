@@ -1,6 +1,6 @@
 from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt_identity 
-from models import User, Role, db, Admin as AdminModel, Company, Student, ApprovalStatus,Job_position, Application
+from models import User, Role, db, Admin as AdminModel, Company, Student, ApprovalStatus,Job_position, Application,Placement
 from flask import request
 
 class Admin(Resource):
@@ -16,6 +16,17 @@ class Admin(Resource):
         #Feteching Students
         students = Student.query.all()
         
+        #placement
+        placements = (Placement.query.join(Company)
+                      .filter(
+                          Company.approval_status == ApprovalStatus.approved,
+                          Company.blacklist_status == False
+                      )
+                      .all()
+                      )
+        
+        applications = Application.query.all()
+        
         #Fetching counts
         total_companies = Company.query.count()
         total_students = Student.query.count()
@@ -28,6 +39,8 @@ class Admin(Resource):
                 'message' : 'Welcome to Admin Dashboard!',
                 'companies' : [company.to_dict() for company in companies],
                 'students' : [student.to_dict() for student in students],
+                'placements' : [placement.to_dict() for placement in placements],
+                'applications' : [application.to_dict() for application in applications],
                 'total_companies' : total_companies,
                 'total_students' : total_students,
                 'total_job_positions' : total_job_positions,

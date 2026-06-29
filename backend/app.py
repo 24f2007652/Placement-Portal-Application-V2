@@ -1,6 +1,6 @@
 #This is the milestone 1.
 from flask import Flask
-#from seed_data import seed_database
+from seed_data import seed_database
 from models import db
 from flask_cors import CORS
 from flask_restful import Api
@@ -12,6 +12,7 @@ from resources.Admin import Admin
 from resources.Company import Company
 from resources.Student_register import StudentRegister
 from resources.Company_register import CompanyRegister
+from resources.Placements import Placement
 
 app=Flask(__name__)
 
@@ -28,7 +29,7 @@ db.init_app(app)
 #CORS config
 
 api = Api(app)
-CORS(app)
+CORS(app,origins=["http://localhost:5173"])
 
 
 api.add_resource(Home, "/home")
@@ -38,6 +39,7 @@ api.add_resource(Admin, "/admin", "/admin/company/<int:company_id>")
 api.add_resource(Company, "/company", "/company/<int:company_id>")
 api.add_resource(StudentRegister, "/student_register")
 api.add_resource(CompanyRegister, "/company_register")
+api.add_resource(Placement, "/placement", "/placement/<int:placement_id>")
 
 with app.app_context():
     #db.drop_all()

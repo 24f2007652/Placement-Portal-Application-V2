@@ -16,6 +16,7 @@ class ApprovalStatus(PyEnum):
     closed = "closed"
     rejected = "rejected"
     shortlist = "shortlisted"
+    completed = "completed"
 
 class BlacklistStatus(PyEnum):
     blacklisted = "blacklisted"
@@ -95,7 +96,7 @@ class Student(db.Model):
 
     
     #one to many
-    application = relationship("Application", backref="student")
+    application = relationship("Application", backref="student", cascade="all, delete-orphan")
 
     def to_dict(self):
         return{
@@ -110,7 +111,7 @@ class Student(db.Model):
 class Job_position(db.Model):
     __tablename__ = "job_position"
     job_id = Column(Integer, primary_key=True, autoincrement=True)
-    company_id = Column(Integer, ForeignKey("company.company_id"), unique=True, nullable=False)
+    company_id = Column(Integer, ForeignKey("company.company_id"), nullable=False)
     title = Column(String(100), nullable=False)
     salary = Column(FLOAT, nullable=False)
     job_description = Column(String(255))
@@ -126,6 +127,16 @@ class Application (db.Model):
     placement_id = Column(Integer, ForeignKey("placement.placement_id"),  nullable=False)
     status = Column(Enum(ApprovalStatus, native_enum = False), default=ApprovalStatus.pending)
     date = Column(DateTime, default=func.now())
+    
+    def to_dict(self):
+        return {
+            'application_id': self.application_id,
+            'student_id': self.student_id,
+            'placement_id': self.placement_id,
+            'status': self.status.value,
+            'date': self.date.isoformat() if self.date else None,
+            'job_title': self.placement.job_position.title if self.placement and self.placement.job_position else None, 
+        }
 
     
 class Placement(db.Model):
@@ -134,7 +145,7 @@ class Placement(db.Model):
     company_id = Column(Integer, ForeignKey("company.company_id"), nullable=False)
     job_id = Column(Integer, ForeignKey("job_position.job_id"), nullable=False)
     joining_date= Column(Date, nullable=False)
-    blacklist_status = Column(Enum(BlacklistStatus, native_enum=False), nullable=False, default=BlacklistStatus.not_blacklisted)
+    blacklist_status =  Column(Boolean, default=False, nullable=False)
     skill_required= Column(String(255), nullable=False)
     status = Column(Enum(ApprovalStatus, native_enum=False), nullable= False, default=ApprovalStatus.pending)
     
@@ -146,6 +157,24 @@ class Placement(db.Model):
     application_deadline = Column(DateTime)
     
     #one to many
-    application = relationship("Application", backref="placement")
+    application = relationship("Application", backref="placement", cascade="all, delete-orphan")
     
+    def to_dict(self):
+        return {
+            'placement_id': self.placement_id,
+            'company_id': self.company_id,
+            'company_name': self.company.company_name if self.company else None,
+            'job_id': self.job_id,
+            'job_title': self.job_position.title if self.job_position else None,
+            'job_salary': self.job_position.salary if self.job_position else None,
+            'job_description': self.job_position.job_description if self.job_position else None,
+            'joining_date': self.joining_date.isoformat() if self.joining_date else None,
+            'blacklist_status': self.blacklist_status,
+            'skill_required': self.skill_required,
+            'status': self.status.value,
+            'CGPA': self.CGPA,
+            'year': self.year,
+            'branch': self.branch.value,
+            'application_deadline': self.application_deadline.isoformat() if self.application_deadline else None
+        }
 

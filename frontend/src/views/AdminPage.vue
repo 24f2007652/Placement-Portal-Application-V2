@@ -1,15 +1,17 @@
 <template>
-  <h1>Admin Dashboard</h1>
+  <div class="container">
+    <h1>Admin Dashboard</h1>
 
   <h4>
-    Total Companies: {{ total_companies }} <br>
-    Total Students: {{ total_students }} <br>
-    Total Applications: {{ total_applications }}<br>
-    Total Job Positions: {{ total_job_positions }}<br>
+    Total Companies: {{ total_companies }} <br />
+    Total Students: {{ total_students }} <br />
+    Total Applications: {{ total_applications }}<br />
+    Total Job Positions: {{ total_job_positions }}<br />
   </h4>
 
   <h2>Companies</h2>
-  <table>
+  <input class="form-control" type="text" v-model="search_company" placeholder="Search company ... " />
+  <table class="table table-bordered">
     <thead>
       <tr>
         <th>Company ID</th>
@@ -21,7 +23,7 @@
       </tr>
     </thead>
     <tbody>
-      <tr v-for="company in companies" :key="company.company_id">
+      <tr v-for="company in filteredCompanies" :key="company.company_id">
         <td>{{ company.company_id }}</td>
         <td>{{ company.company_name }}</td>
         <td>{{ company.hr_contact }}</td>
@@ -42,9 +44,15 @@
       </tr>
     </tbody>
   </table>
+  <p v-if="filteredCompanies.length === 0">No companies found.</p>
+
+
+  <br>
+  <br>
 
   <h2>Students</h2>
-  <table>
+  <input class="form-control" type="text" v-model="search_student" placeholder="Search student ... " />
+  <table class="table table-bordered">
     <thead>
       <tr>
         <th>Student ID</th>
@@ -54,11 +62,11 @@
       </tr>
     </thead>
     <tbody>
-      <tr v-for="student in students" :key="student.student_id">
+      <tr v-for="student in filteredStudents" :key="student.student_id">
         <td>{{ student.student_id }}</td>
         <td>{{ student.student_name }}</td>
         <td>{{ student.branch }}</td>
-        <td> 
+        <td>
           <button @click="toggleStudentBlacklist(student)">
             {{ student.blacklist_status ? 'Unblacklist' : 'Blacklist' }}
           </button>
@@ -66,8 +74,65 @@
       </tr>
     </tbody>
   </table>
+  <p v-if="filteredStudents.length === 0">No students found.</p>
+
+
+  <h2>Drives</h2>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th> Placement ID</th>
+        <th>Company ID</th>
+        <th>Job Title</th>
+        <th>Job Description</th>
+        <th>Salary</th>
+        <th>Actions</th>
+      </tr>
+
+    </thead>
+    <tbody>
+      <tr v-for="placement in placements" :key="placement.placement_id">
+        <td>{{ placement.placement_id }}</td>
+        <td>{{ placement.company_id }}</td>
+        <td>{{ placement.job_title }}</td>
+        <td>{{ placement.job_description }}</td>
+        <td>{{ placement.job_salary }}</td>
+        <td>
+          <button @click="deletePlacement(placement.placement_id)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+
+  </table>
+
+  <h2>Applications</h2>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Application ID</th>
+        <th>Student ID</th>
+        <th>Placement ID</th>
+        <th>Job Title</th>
+        <th>Status</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="application in applications" :key="application.application_id">
+        <td>{{ application.application_id }}</td>
+        <td>{{ application.student_id }}</td>
+        <td>{{ application.placement_id }}</td>
+        <td>{{ application.job_title }}</td>
+        <td>{{ application.status }}</td>
+        <td>{{ application.date }}</td>
+      </tr>
+    </tbody>
+  </table>
+ </div>
 </template>
 
+ 
+  
 <script>
 import axios from 'axios'
 
@@ -76,10 +141,14 @@ export default {
     return {
       companies: [],
       students: [],
-      total_comapnies: 0,
+      placements: [],
+      applications: [],
+      total_companies: 0,
       total_students: 0,
       total_applications: 0,
       total_job_positions: 0,
+      search_company: '',
+      search_student: '',
     }
   },
   methods: {
@@ -103,11 +172,12 @@ export default {
       const data = response.data
       this.companies = data.companies
       this.students = data.students
+      this.placements = data.placements
+      this.applications = data.applications
       this.total_companies = data.total_companies
       this.total_students = data.total_students
       this.total_applications = data.total_applications
       this.total_job_positions = data.total_job_positions
-      
     },
 
     async toggleCompanyApproval(company, event) {
@@ -127,66 +197,111 @@ export default {
 
         company.approval_status = newStatus
         alert('Status updated successfully!')
+        this.getdetails()
       } catch (error) {
         console.error('Error updating the approval status ', error)
         alert('Error updating the approval status')
       }
     },
 
-    async toggleCompanyBlacklist(company){
-        try{
-           const token = localStorage.getItem('token')
-           const newblacklistStatus = !company.blacklist_status
+    async toggleCompanyBlacklist(company) {
+      try {
+        const token = localStorage.getItem('token')
+        const newblacklistStatus = !company.blacklist_status
 
-           const response = await axios.put(
-            `http://127.0.0.1:5000/company/${company.company_id}`,
-            {
-              blacklist_status : newblacklistStatus
+        const response = await axios.put(
+          `http://127.0.0.1:5000/company/${company.company_id}`,
+          {
+            blacklist_status: newblacklistStatus,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
             },
-            {
-              headers: {
-                            'Authorization': `Bearer ${token}`
-                        }
-            }
-           );
-           
-           company.blacklist_status = newblacklistStatus;
-           alert(`Company ${newblacklistStatus ? 'blacklisted' : 'unblacklisted'} successfully!`)
-          }
-          catch(error){
-            console.error("Error updating blacklist status: ", error);
-            alert("Error updating blacklist status!");
+          },
+        )
 
-        }
+        company.blacklist_status = newblacklistStatus
+        alert(`Company ${newblacklistStatus ? 'blacklisted' : 'unblacklisted'} successfully!`)
+        this.getdetails()
+      } catch (error) {
+        console.error('Error updating blacklist status: ', error)
+        alert('Error updating blacklist status!')
+      }
     },
 
-    async toggleStudentBlacklist(student){
-        try{
-           const token = localStorage.getItem('token')
-           const newblacklistStatus = !student.blacklist_status
+    async toggleStudentBlacklist(student) {
+      try {
+        const token = localStorage.getItem('token')
+        const newblacklistStatus = !student.blacklist_status
 
-           const response = await axios.put(
-            `http://127.0.0.1:5000/student/${student.student_id}`,
-            {
-              blacklist_status : newblacklistStatus
+        const response = await axios.put(
+          `http://127.0.0.1:5000/student/${student.student_id}`,
+          {
+            blacklist_status: newblacklistStatus,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
             },
-            {
-              headers: {
-                            'Authorization': `Bearer ${token}`
-                        }
-            }
-           );
-           
-           student.blacklist_status = newblacklistStatus;
-           alert(`Student ${newblacklistStatus ? 'blacklisted' : 'unblacklisted'} successfully!`)
-          }
-          catch(error){
-            console.error("Error updating blacklist status: ", error);
-            alert("Error updating blacklist status!");
+          },
+        )
 
-        }
+        student.blacklist_status = newblacklistStatus
+        alert(`Student ${newblacklistStatus ? 'blacklisted' : 'unblacklisted'} successfully!`)
+      } catch (error) {
+        console.error('Error updating blacklist status: ', error)
+        alert('Error updating blacklist status!')
+      }
+    },
+
+
+    async deletePlacement(placement_id){
+      try{
+        const token = localStorage.getItem('token')
+        const response = await axios.delete(
+          `http://127.0.0.1:5000/placement/${placement_id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        )
+        alert('Placement deleted successfully!')
+        this.getdetails() 
+      } catch (error) {
+        console.error('Error deleting placement: ', error)
+        alert('Error deleting placement!')
+      }
     }
   },
+
+  computed: {
+    filteredCompanies() {
+      if (!this.search_company) {
+        return this.companies
+      }
+      const lowerCaseSearch = this.search_company.toLowerCase();
+      return this.companies.filter(company => {
+        return (
+          company.company_name.toLowerCase().includes(lowerCaseSearch)
+        )
+      });
+    },
+
+    filteredStudents(){
+      if(!this.search_student){
+        return this.students
+      }
+      const lowerCaseSearch = this.search_student.toLowerCase();
+      return this.students.filter(student=>{
+        return(
+          student.student_name.toLowerCase().includes(lowerCaseSearch) ||
+          student.branch.toLowerCase().includes(lowerCaseSearch) 
+        )
+      });
+    } 
+   },
   mounted() {
     this.checkUser()
     this.getdetails()
