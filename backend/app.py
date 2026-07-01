@@ -13,6 +13,7 @@ from resources.Company import Company
 from resources.Student_register import StudentRegister
 from resources.Company_register import CompanyRegister
 from resources.Placements import Placement
+from resources.Application import Application
 
 app=Flask(__name__)
 
@@ -40,7 +41,7 @@ api.add_resource(Company, "/company", "/company/<int:company_id>")
 api.add_resource(StudentRegister, "/student_register")
 api.add_resource(CompanyRegister, "/company_register")
 api.add_resource(Placement, "/placement", "/placement/<int:placement_id>")
-
+api.add_resource(Application, "/application", "/application/<int:application_id>")
 with app.app_context():
     #db.drop_all()
     db.create_all()

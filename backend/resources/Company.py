@@ -1,6 +1,6 @@
 from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt_identity
-from models import User, Role, Company as CompanyModel,db
+from models import User, Role, Company as CompanyModel,db,Branch,Placement,Application,ApprovalStatus
 from flask import request
 
 
@@ -12,11 +12,17 @@ class Company(Resource):
         print(f"Current user:  {current_user}")
         user = User.query.filter_by(email = current_user). first()
         company = CompanyModel.query.filter_by(user_id = user.id).first()
+        placements = Placement.query.filter_by(company_id=company.company_id).all()
+        applications = Application.query.filter(Application.placement.has(company_id = company.company_id)).all()
         if company and user.role == Role.company:
             return{
-                'message' : 'Weclome to Company Dashboard!',
+                'message' : 'Welcome to Company Dashboard!',
                 'approval_status' : company.approval_status.value,
-                
+                'company_id' : company.company_id,
+                'branches' : [branch.value for branch in Branch],
+                'status_options':[status.value for status in ApprovalStatus], 
+                'placements' : [placement.to_dict() for placement in placements],
+                'applications' : [application.to_dict() for application in applications]
             } , 200
         return {'message' : 'Access Denied. '}, 403
 

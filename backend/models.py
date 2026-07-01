@@ -13,10 +13,8 @@ class Role(PyEnum):
 class ApprovalStatus(PyEnum):
     pending = "pending"
     approved = "approved"
-    closed = "closed"
     rejected = "rejected"
-    shortlist = "shortlisted"
-    completed = "completed"
+    shortlisted = "shortlisted"
 
 class BlacklistStatus(PyEnum):
     blacklisted = "blacklisted"
@@ -24,11 +22,11 @@ class BlacklistStatus(PyEnum):
     
 class Branch(PyEnum):
     computer = "computer"
-    mechanical = "mehcanical"
+    mechanical = "mechanical"
     civil = "civil"
-    it = "Information Technology"
-    AI_ML = "AI ML"
-    data_science = "Data Science"
+    it = "it"
+    AI_ML = "AI_ML"
+    data_science = "data_science"
 
 
 class User(db.Model):
@@ -126,16 +124,17 @@ class Application (db.Model):
     student_id = Column(Integer, ForeignKey("student.student_id"), nullable=False)
     placement_id = Column(Integer, ForeignKey("placement.placement_id"),  nullable=False)
     status = Column(Enum(ApprovalStatus, native_enum = False), default=ApprovalStatus.pending)
-    date = Column(DateTime, default=func.now())
+    date = Column(Date, default=func.now())
     
     def to_dict(self):
         return {
             'application_id': self.application_id,
             'student_id': self.student_id,
+            'student_name': self.student.name ,
             'placement_id': self.placement_id,
             'status': self.status.value,
-            'date': self.date.isoformat() if self.date else None,
-            'job_title': self.placement.job_position.title if self.placement and self.placement.job_position else None, 
+            'date': self.date.isoformat() ,
+            'job_title': self.placement.job_position.title , 
         }
 
     
@@ -147,14 +146,15 @@ class Placement(db.Model):
     joining_date= Column(Date, nullable=False)
     blacklist_status =  Column(Boolean, default=False, nullable=False)
     skill_required= Column(String(255), nullable=False)
-    status = Column(Enum(ApprovalStatus, native_enum=False), nullable= False, default=ApprovalStatus.pending)
+    status =  Column(Boolean, default=True, nullable=False)
+
     
     #eligibility criteruia
     CGPA = Column(Integer)
     year = Column(Integer)
     branch = Column(Enum(Branch, native_enum = False), nullable=False)
     
-    application_deadline = Column(DateTime)
+    application_deadline = Column(Date)
     
     #one to many
     application = relationship("Application", backref="placement", cascade="all, delete-orphan")
@@ -163,18 +163,18 @@ class Placement(db.Model):
         return {
             'placement_id': self.placement_id,
             'company_id': self.company_id,
-            'company_name': self.company.company_name if self.company else None,
+            'company_name': self.company.company_name ,
             'job_id': self.job_id,
-            'job_title': self.job_position.title if self.job_position else None,
-            'job_salary': self.job_position.salary if self.job_position else None,
-            'job_description': self.job_position.job_description if self.job_position else None,
-            'joining_date': self.joining_date.isoformat() if self.joining_date else None,
+            'job_title': self.job_position.title ,
+            'job_salary': self.job_position.salary ,
+            'job_description': self.job_position.job_description ,
+            'joining_date': self.joining_date.isoformat(),
             'blacklist_status': self.blacklist_status,
             'skill_required': self.skill_required,
-            'status': self.status.value,
+            'status': self.status,
             'CGPA': self.CGPA,
             'year': self.year,
             'branch': self.branch.value,
-            'application_deadline': self.application_deadline.isoformat() if self.application_deadline else None
+            'application_deadline': self.application_deadline.isoformat() 
         }
 

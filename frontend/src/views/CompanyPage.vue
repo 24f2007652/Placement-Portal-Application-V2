@@ -1,16 +1,72 @@
 <script setup>
 import placement_form from '@/components/placement_form.vue'
+import application_details from '@/components/application_details.vue'
 </script>
 
 <template>
-  <h1>Company Dashboard</h1>
+  <div class="container">
+    <h1>Company Dashboard</h1>
   <button @click="toggleForm()" >New Drive</button>
 
 
-  <placement_form v-if="showform"/>
+  <placement_form
+    v-if="showform"
+    :company_id="company_id"
+    :branches="branches"
+    @placement-created="handlePlacementCreated"
+  />
 
   <h1 v-if="showPendingStatus">Approval Status Pending</h1>
+
+
+<h2>Drives</h2>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th> Placement ID</th>
+        <th>Company ID</th>
+        <th>Job Title</th>
+        <th>Job Description</th>
+        <th>Salary</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+
+    </thead>
+    <tbody>
+      <tr v-for="placement in placements" :key="placement.placement_id">
+        <td>{{ placement.placement_id }}</td>
+        <td>{{ placement.company_id }}</td>
+        <td>{{ placement.job_title }}</td>
+        <td>{{ placement.job_description }}</td>
+        <td>{{ placement.job_salary }}</td>
+        <td>
+          <button @click="togglePlacementStatus(placement)">
+            {{ placement.status ? 'Active' : 'Closed' }}
+          </button>
+          <button @click="toggleViewApplication(placement.placement_id)">View Details</button>
+        </td>
+        <td>
+          <button @click="deletePlacement(placement.placement_id)">Delete</button>
+          
+        </td>
+      </tr>
+    </tbody>
+
+  </table>
+
+  <application_details v-if="show_application"
+   :applications="applications"
+   :placement_id ="selectedPlacementId"
+   :status_options="status_options"
+    />
+
+
+</div>
 </template>
+  
+
+
 
 <script>
 import axios from 'axios'
@@ -19,7 +75,13 @@ export default {
   data() {
     return {
       approval_status: localStorage.getItem('approval_status'),
+      company_id: '',
+      branches: [],
+      placements: [],
+      applications: [],
       showform:false,
+      show_application:false,
+      selectedPlacementId: '',
     }
   },
   methods: {
@@ -44,6 +106,11 @@ export default {
       const data = response.data
       localStorage.setItem('approval_status', data.approval_status)
       this.approval_status = data.approval_status
+      this.company_id = data.company_id
+      this.branches = data.branches
+      this.status_options = data.status_options
+      this.placements = data.placements
+      this.applications = data.applications
 
       if (this.approval_status === 'pending' || this.approval_status === 'rejected') {
         alert('Your approval is still pending. Please wait for the admin to approve your account.')
@@ -53,6 +120,62 @@ export default {
     toggleForm() {
       this.showform = !this.showform;
     },
+
+    toggleViewApplication(placement_id){
+      this.selectedPlacementId = placement_id;
+      this.show_application = !this.show_application;
+
+    },
+
+    async handlePlacementCreated() {
+      this.showform = false
+      await this.getdetails()
+    },
+
+    async  togglePlacementStatus(placement) {
+      try {
+        const token = localStorage.getItem('token')
+        const newStatus = !placement.status
+
+        const response = await axios.put(
+          `http://127.0.0.1:5000/placement/${placement.placement_id}`,
+          {
+            status: newStatus,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        )
+
+        placement.status = newStatus
+        alert(`Placement ${newStatus ? 'activated' : 'closed'} successfully!`)
+      } catch (error) {
+        console.error('Error updating placement status: ', error)
+        alert('Error updating placement status!')
+      }
+    },
+
+    
+    async deletePlacement(placement_id){
+      try{
+        const token = localStorage.getItem('token')
+        const response = await axios.delete(
+          `http://127.0.0.1:5000/placement/${placement_id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          },
+        )
+        alert('Placement deleted successfully!')
+        this.getdetails() 
+      } catch (error) {
+        console.error('Error deleting placement: ', error)
+        alert('Error deleting placement!')
+      }
+    }
   },
 
   computed: {
