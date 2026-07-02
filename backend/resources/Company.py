@@ -14,6 +14,7 @@ class Company(Resource):
         company = CompanyModel.query.filter_by(user_id = user.id).first()
         placements = Placement.query.filter_by(company_id=company.company_id).all()
         applications = Application.query.filter(Application.placement.has(company_id = company.company_id)).all()
+        applications_count = Application.query.filter(Application.placement.has(company_id = company.company_id)).count()
         if company and user.role == Role.company:
             return{
                 'message' : 'Welcome to Company Dashboard!',
@@ -22,7 +23,9 @@ class Company(Resource):
                 'branches' : [branch.value for branch in Branch],
                 'status_options':[status.value for status in ApprovalStatus], 
                 'placements' : [placement.to_dict() for placement in placements],
-                'applications' : [application.to_dict() for application in applications]
+                'applications' : [application.to_dict() for application in applications],
+                'company_details' : company.to_dict(),
+                'applications_count' : applications_count
             } , 200
         return {'message' : 'Access Denied. '}, 403
 

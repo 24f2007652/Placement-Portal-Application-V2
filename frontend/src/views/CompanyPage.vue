@@ -5,8 +5,9 @@ import application_details from '@/components/application_details.vue'
 
 <template>
   <div class="container">
-    <h1>Company Dashboard</h1>
-  <button @click="toggleForm()" >New Drive</button>
+    
+    <h2 class="mb-4 mt-3"> Welcome {{ company_details.company_name }}!</h2>
+  <button class= "mb-3 btn btn-primary mt -2" @click="toggleForm()" >New Drive</button>
 
 
   <placement_form
@@ -29,6 +30,7 @@ import application_details from '@/components/application_details.vue'
         <th>Job Description</th>
         <th>Salary</th>
         <th>Status</th>
+        <th>No. of Applications</th>
         <th>Actions</th>
       </tr>
 
@@ -46,6 +48,7 @@ import application_details from '@/components/application_details.vue'
           </button>
           <button @click="toggleViewApplication(placement.placement_id)">View Details</button>
         </td>
+        <td>{{ applications_count }}</td>
         <td>
           <button @click="deletePlacement(placement.placement_id)">Delete</button>
           
@@ -60,6 +63,32 @@ import application_details from '@/components/application_details.vue'
    :placement_id ="selectedPlacementId"
    :status_options="status_options"
     />
+  
+
+  <h2>Shortlisted Candidates</h2>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Student ID</th>
+        <th>Application Status</th>
+        <th>Student Name</th>
+        <th>Job Title</th>
+        <th>Interview Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="application in filteredApplications" :key="application.application_id">
+        
+        <td>{{ application.student_id }}</td>
+        <td>{{ application.status }}</td>
+        <td>{{ application.student_name }}</td>
+        <td>{{ application.job_title }}</td>
+        <td>{{ application.interview_date }}</td>
+        
+        
+      </tr>
+    </tbody>
+  </table>
 
 
 </div>
@@ -82,6 +111,8 @@ export default {
       showform:false,
       show_application:false,
       selectedPlacementId: '',
+      company_details: {},
+      applications_count: 0,
     }
   },
   methods: {
@@ -111,6 +142,8 @@ export default {
       this.status_options = data.status_options
       this.placements = data.placements
       this.applications = data.applications
+      this.company_details = data.company_details
+      this.applications_count = data.applications_count
 
       if (this.approval_status === 'pending' || this.approval_status === 'rejected') {
         alert('Your approval is still pending. Please wait for the admin to approve your account.')
@@ -182,6 +215,14 @@ export default {
     showPendingStatus() {
       return this.approval_status === 'pending' || this.approval_status === 'rejected'
     },
+
+    filteredApplications() {
+        return this.applications.filter(
+          (application) => {
+            return application.status == 'shortlisted'
+          }
+        )
+      },
   },
 
   mounted() {

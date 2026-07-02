@@ -125,16 +125,22 @@ class Application (db.Model):
     placement_id = Column(Integer, ForeignKey("placement.placement_id"),  nullable=False)
     status = Column(Enum(ApprovalStatus, native_enum = False), default=ApprovalStatus.pending)
     date = Column(Date, default=func.now())
+    feedback = Column(String(255), default="No feedback provided")
+    interview_date = Column(Date, nullable=True)
     
     def to_dict(self):
         return {
             'application_id': self.application_id,
             'student_id': self.student_id,
             'student_name': self.student.name ,
+            'student_education': self.student.education ,
+            'student_branch': self.student.branch.value ,
             'placement_id': self.placement_id,
             'status': self.status.value,
             'date': self.date.isoformat() ,
             'job_title': self.placement.job_position.title , 
+            'application_feedback': self.feedback,
+            'interview_date': self.interview_date.isoformat() if self.interview_date else None
         }
 
     

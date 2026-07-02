@@ -2,15 +2,15 @@
   <div class="container">
 
 
-<h2>Applications</h2>
+<h3> Received Applications</h3>
+<h4>Job title : {{ applications[0].job_title }}</h4>
   <table class="table table-bordered">
     <thead>
       <tr>
         <th>Application ID</th>
         <th>Student Name</th>
         <th>Job Title</th>
-        <th>Status</th>
-        <th>Date</th>
+        <th>Actions</th>
       </tr>
     </thead>
     <tbody>
@@ -20,18 +20,8 @@
         <td>{{ application.student_name }}</td>
         <td>{{ application.job_title }}</td>
         <td>
-            <select
-        class="form-control"
-        v-bind="application_status"
-        @click="updateStatus(application.application_id)"
-      >
-        <option disabled value="">Select Status</option>
-        <option v-for="option in status_options" :value="option">
-          {{ option }}
-        </option>
-      </select>
+          <button class="btn btn-primary " @click="student_application(application.application_id)">Review Application</button>
         </td>
-        <td>{{ application.date }}</td>
         
       </tr>
     </tbody>
@@ -46,7 +36,7 @@ export default {
 
     data(){
         return{
-            application_status:'',
+            selectedStatuses: {},
         }
     },
 
@@ -55,22 +45,14 @@ export default {
 
     methods: {
 
-        async updateStatus(application_id){
-            try {
-                const token = localStorage.getItem('token');
-                const response = await axios.put(`http://localhost:5000/application/${application_id}`, {
-                    status: this.application_status
-                },
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                });
-                console.log('Status updated successfully:', response.data);
-            } catch (error) {
-                console.error('Error updating status:', error);
-            }
-        }
+
+        student_application(current_application_id){
+            const application_id = localStorage.setItem('application_id', current_application_id);
+            this.$router.push('student_application');
+
+        },
+
+
 
 
     },

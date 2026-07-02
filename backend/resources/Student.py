@@ -14,7 +14,9 @@ class Student(Resource):
         student = StudentModel.query.filter_by(user_id = user.id).first()
         if student and user.role == Role.student:
             return{
-                'message' : 'Weclome to Student Dashboard!'
+                'message' : 'Weclome to Student Dashboard!',
+                'student': student.to_dict()
+                
                 
             } , 200
         return {'message' : 'Access Denied. '}, 403

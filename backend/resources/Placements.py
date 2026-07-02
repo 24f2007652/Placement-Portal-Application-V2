@@ -1,6 +1,6 @@
 from flask import request
 from flask_restful import Resource
-from models import db, User, Placement as PlacementModel, Role, Job_position, Company
+from models import db, User, Placement as PlacementModel, Role, Job_position, Company,ApprovalStatus
 from flask_jwt_extended import jwt_required, get_jwt_identity 
 from datetime import date
 
@@ -27,6 +27,9 @@ class Placement(Resource):
         if not company:
             return {'message': 'Invalid Company'}, 403
 
+        if company.approval_status != ApprovalStatus.approved:
+            return {'message': 'Company is not approved. Cannot create placement.'}, 403
+        
         new_job = Job_position(
             company_id=company.company_id,
             title=data.get('job_title'),
