@@ -91,6 +91,9 @@ class Student(db.Model):
     skills = Column(String(255), nullable=False)
     resume_link = Column(String(255), nullable=False)
     blacklist_status = Column(Boolean, default=False, nullable=False)
+    CGPA = Column(Integer)
+    year = Column(Integer)
+
 
     
     #one to many
@@ -105,6 +108,8 @@ class Student(db.Model):
             'skills' : self.skills,
             'resume_link' : self.resume_link,
             'blacklist_status' : self.blacklist_status,
+            'CGPA' : self.CGPA,
+            'year' : self.year
         }
 class Job_position(db.Model):
     __tablename__ = "job_position"
