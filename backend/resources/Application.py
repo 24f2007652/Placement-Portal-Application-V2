@@ -1,6 +1,6 @@
 from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt_identity
-from models import User, Role, Application as ApplicationModel, db, ApprovalStatus
+from models import User, Role, Application as ApplicationModel, db, ApprovalStatus,Student
 from flask import request
 from datetime import date
 
@@ -58,4 +58,28 @@ class Application(Resource):
         except Exception as e :
             db.session.rollback()
             return {'message' : 'Failed to update application status.'}, 500
-                
+        
+        
+    @jwt_required()
+    def post(self):
+        current_user  = get_jwt_identity()
+            
+        user = User.query.filter_by(email = current_user).first()
+            
+        if not user or user.role != Role.student:
+            return {'message' : 'Access Denied. '}, 403
+        
+        data = request.get_json()
+        student = Student.query.filter_by(student_id = data.get('student_id')).first()
+        if not student:
+            return {'message' : 'Student not found.'}, 404
+        
+        application = ApplicationModel(
+            student_id = data.get('student_id'),
+            placement_id = data.get('selected_placement_id'),
+        )
+        
+        db.session.add(application)
+        db.session.commit()
+        
+        return {'message' : 'Application submitted successfully!'}, 201

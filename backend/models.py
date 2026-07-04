@@ -129,7 +129,7 @@ class Application (db.Model):
     student_id = Column(Integer, ForeignKey("student.student_id"), nullable=False)
     placement_id = Column(Integer, ForeignKey("placement.placement_id"),  nullable=False)
     status = Column(Enum(ApprovalStatus, native_enum = False), default=ApprovalStatus.pending)
-    date = Column(Date, default=func.now())
+    date = Column(Date, default=func.current_date())
     feedback = Column(String(255), default="No feedback provided")
     interview_date = Column(Date, nullable=True)
     
@@ -144,8 +144,12 @@ class Application (db.Model):
             'status': self.status.value,
             'date': self.date.isoformat() ,
             'job_title': self.placement.job_position.title , 
+            'job_description' : self.placement.job_position.job_description,
+            'salary' : self.placement.job_position.salary,
             'application_feedback': self.feedback,
-            'interview_date': self.interview_date.isoformat() if self.interview_date else None
+            'interview_date': self.interview_date.isoformat() if self.interview_date else None,
+            'company_name': self.placement.company.company_name,
+            'feedback': self.feedback
         }
 
     
