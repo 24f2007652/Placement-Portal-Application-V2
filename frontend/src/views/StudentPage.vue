@@ -6,8 +6,43 @@ import student_application from '@/components/student_application_details.vue'
   <div class="container">
     <h1>Student Dashboard</h1>
     <h3>Welcome {{ student.student_name }}</h3>
+    <div class="card mb-5">
+        <div class="card-header">
+
+            <h4 >
+                Student Details 
+            </h4>
+            
+        </div>
+        <div class="card-body">
+
+            <p>
+                 <div class="small text-muted">Student CGPA</div>
+                <div>{{ student.CGPA }}</div>
+            </p>
+            <p>
+                <div class="small text-muted">Student Education</div>
+                <div>{{ student.education }}</div>
+            </p>
+            <p>
+                <div class="small text-muted">Student Branch</div>
+                <div>{{ student.branch }}</div>
+            </p>
+            <p>
+                <div class="small text-muted">Student Skills</div>
+                <div>{{ student.skills }}</div>
+            </p>
+            <p>
+                <div class="small text-muted">Student Year</div>
+                <div>{{ student.year }}</div>
+            </p>
+            
+        
+        </div>
+    </div>
     <student_update v-if="updateToggle" :student="student" />
     <button class="btn btn-primary" @click="toggleUpdateForm()">Update Profile</button>
+
 
     <h2>Ongoing Drives</h2>
     <input
@@ -27,8 +62,9 @@ import student_application from '@/components/student_application_details.vue'
           <th>CGPA</th>
           <th>Year</th>
           <th>Branch</th>
-          <td>Application Deadline</td>
-          <td>Action</td>
+          <th>Application Deadline</th>
+          <th>Status</th> 
+          <th>Action</th>
         </tr>
       </thead>
       <tbody>
@@ -42,16 +78,23 @@ import student_application from '@/components/student_application_details.vue'
           <td>{{ placement.year }}</td>
           <td>{{ placement.branch }}</td>
           <td>{{ placement.application_deadline }}</td>
-          <td>
+          <td>{{ placement.status ? 'Open' : 'Closed' }}</td>
+          <td v-if="placement.status">
             <button class="btn btn-success" @click="apply_application(placement.placement_id)">
               Apply
             </button>
+          </td>
+          <td v-else>
+            <button class="btn btn-secondary" disabled>
+              Closed
+            </button>
+          
           </td>
         </tr>
       </tbody>
     </table>
 
-    <h2>Current Applications</h2>
+    <h2>Applications</h2>
     <table class="table table-bordered">
       <thead>
         <tr>
@@ -98,6 +141,8 @@ export default {
       search_placement: '',
       toggle_student_application: false,
       current_application: {},
+      applied_placement_ids: [],
+
     }
   },
   methods: {
@@ -124,16 +169,32 @@ export default {
       this.student_id = data.student.student_id
       this.applications = data.applications
       this.placements = data.placements
+      this.applied_placement_ids = data.applied_placement_ids
     },
 
     toggleUpdateForm() {
       this.updateToggle = !this.updateToggle
     },
 
+
     async apply_application(selected_placement_id) {
       const token = localStorage.getItem('token')
+      const flag= true
 
-      const response = await axios.post(
+      
+      if(this.applied_placement_ids.includes(selected_placement_id)){
+        alert("You have already applied for this placement!")
+        flag=false
+        
+      }
+      else if(this.student.CGPA < this.placements.find(p => p.placement_id === selected_placement_id).CGPA){
+        alert("Your CGPA is less than the required CGPA for this placement!")
+        flag=false
+      }
+
+      
+      if(flag==true){
+        const response = await axios.post(
         'http://127.0.0.1:5000/application',
         {
           student_id: this.student_id,
@@ -146,6 +207,8 @@ export default {
         },
       )
       this.getDetails()
+      }
+      
     },
 
     toggleStudentApplication(current_application_id) {

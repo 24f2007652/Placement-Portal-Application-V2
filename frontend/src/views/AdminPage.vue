@@ -28,7 +28,7 @@
         <td>{{ company.company_name }}</td>
         <td>{{ company.hr_contact }}</td>
         <td>{{ company.profile }}</td>
-        <td>{{ company.approval_status.value }}</td>
+        
         <td>
           <select @change="toggleCompanyApproval(company, $event)" :value="company.approval_status">
             <option value="pending">Pending</option>
@@ -67,10 +67,11 @@
         <td>{{ student.student_name }}</td>
         <td>{{ student.branch }}</td>
         <td>
-          <button @click="toggleStudentBlacklist(student)">
+          <button @click="toggleStudentBlacklist(student)" class="btn btn-danger">
             {{ student.blacklist_status ? 'Unblacklist' : 'Blacklist' }}
           </button>
         </td>
+        
       </tr>
     </tbody>
   </table>
@@ -273,7 +274,8 @@ export default {
         console.error('Error deleting placement: ', error)
         alert('Error deleting placement!')
       }
-    }
+    },
+    
   },
 
   computed: {

@@ -13,14 +13,17 @@ class Student(Resource):
         user = User.query.filter_by(email = current_user). first()
         student = StudentModel.query.filter_by(user_id = user.id).first()
         applications  = Application.query.filter_by(student_id = student.student_id).all()
-        placements = Placement.query.filter_by(status=True).all()
+        placements = Placement.query.all()
+        placement_ids = [app.placement_id for app in applications]
+        
+        
         if student and user.role == Role.student:
             return{
                 'message' : 'Weclome to Student Dashboard!',
                 'student': student.to_dict(),
                 'applications' : [application.to_dict() for application in applications],
-                'placements' : [placement.to_dict() for placement in placements]    
-                
+                'placements' : [placement.to_dict() for placement in placements],
+                'applied_placement_ids' : placement_ids
                 
                 
             } , 200

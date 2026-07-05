@@ -5,97 +5,89 @@ import application_details from '@/components/application_details.vue'
 
 <template>
   <div class="container">
-    
-    <h2 class="mb-4 mt-3"> Welcome {{ company_details.company_name }}!</h2>
-  <button class= "mb-3 btn btn-primary mt -2" @click="toggleForm()" >New Drive</button>
+    <h2 class="mb-4 mt-3">Welcome {{ company_details.company_name }}!</h2>
 
+    <h1 v-if="showPendingStatus">Approval Status Pending</h1>
 
-  <placement_form
-    v-if="showform"
-    :company_id="company_id"
-    :branches="branches"
-    @placement-created="handlePlacementCreated"
-  />
+    <div v-if="!company_details.blacklist_status">
+      <button class="mb-3 btn btn-primary mt -2" @click="toggleForm()">New Drive</button>
 
-  <h1 v-if="showPendingStatus">Approval Status Pending</h1>
+      <placement_form
+        v-if="showform"
+        :company_id="company_id"
+        :branches="branches"
+        @placement-created="handlePlacementCreated"
+      />
 
+      <h2>Drives</h2>
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>Placement ID</th>
+            <th>Company ID</th>
+            <th>Job Title</th>
+            <th>Job Description</th>
+            <th>Salary</th>
+            <th>Status</th>
+            <th>No. of Applications</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="placement in placements" :key="placement.placement_id">
+            <td>{{ placement.placement_id }}</td>
+            <td>{{ placement.company_id }}</td>
+            <td>{{ placement.job_title }}</td>
+            <td>{{ placement.job_description }}</td>
+            <td>{{ placement.job_salary }}</td>
+            <td>
+              <button @click="togglePlacementStatus(placement)">
+                {{ placement.status ? 'Active' : 'Closed' }}
+              </button>
+              <button @click="toggleViewApplication(placement.placement_id)">View Details</button>
+            </td>
+            <td>{{ applications_count }}</td>
+            <td>
+              <button @click="deletePlacement(placement.placement_id)">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
 
-<h2>Drives</h2>
-  <table class="table table-bordered">
-    <thead>
-      <tr>
-        <th> Placement ID</th>
-        <th>Company ID</th>
-        <th>Job Title</th>
-        <th>Job Description</th>
-        <th>Salary</th>
-        <th>Status</th>
-        <th>No. of Applications</th>
-        <th>Actions</th>
-      </tr>
+      <application_details
+        v-if="show_application"
+        :applications="applications"
+        :placement_id="selectedPlacementId"
+        :status_options="status_options"
+      />
 
-    </thead>
-    <tbody>
-      <tr v-for="placement in placements" :key="placement.placement_id">
-        <td>{{ placement.placement_id }}</td>
-        <td>{{ placement.company_id }}</td>
-        <td>{{ placement.job_title }}</td>
-        <td>{{ placement.job_description }}</td>
-        <td>{{ placement.job_salary }}</td>
-        <td>
-          <button @click="togglePlacementStatus(placement)">
-            {{ placement.status ? 'Active' : 'Closed' }}
-          </button>
-          <button @click="toggleViewApplication(placement.placement_id)">View Details</button>
-        </td>
-        <td>{{ applications_count }}</td>
-        <td>
-          <button @click="deletePlacement(placement.placement_id)">Delete</button>
-          
-        </td>
-      </tr>
-    </tbody>
-
-  </table>
-
-  <application_details v-if="show_application"
-   :applications="applications"
-   :placement_id ="selectedPlacementId"
-   :status_options="status_options"
-    />
-  
-
-  <h2>Shortlisted Candidates</h2>
-  <table class="table table-bordered">
-    <thead>
-      <tr>
-        <th>Student ID</th>
-        <th>Application Status</th>
-        <th>Student Name</th>
-        <th>Job Title</th>
-        <th>Interview Date</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr v-for="application in filteredApplications" :key="application.application_id">
-        
-        <td>{{ application.student_id }}</td>
-        <td>{{ application.status }}</td>
-        <td>{{ application.student_name }}</td>
-        <td>{{ application.job_title }}</td>
-        <td>{{ application.interview_date }}</td>
-        
-        
-      </tr>
-    </tbody>
-  </table>
-
-
-</div>
+      <h2>Shortlisted Candidates</h2>
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>Student ID</th>
+            <th>Application Status</th>
+            <th>Student Name</th>
+            <th>Job Title</th>
+            <th>Interview Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="application in filteredApplications" :key="application.application_id">
+            <td>{{ application.student_id }}</td>
+            <td>{{ application.status }}</td>
+            <td>{{ application.student_name }}</td>
+            <td>{{ application.job_title }}</td>
+            <td>{{ application.interview_date }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div v-else>
+      <p class="alert alert-danger">Your company is blacklisted.</p>
+    </div>
+  </div>
 </template>
-  
-
-
 
 <script>
 import axios from 'axios'
@@ -108,8 +100,8 @@ export default {
       branches: [],
       placements: [],
       applications: [],
-      showform:false,
-      show_application:false,
+      showform: false,
+      show_application: false,
       selectedPlacementId: '',
       company_details: {},
       applications_count: 0,
@@ -123,8 +115,6 @@ export default {
         this.$router.push('/login')
       }
     },
-
-    
 
     async getdetails() {
       const token = localStorage.getItem('token')
@@ -151,13 +141,12 @@ export default {
     },
 
     toggleForm() {
-      this.showform = !this.showform;
+      this.showform = !this.showform
     },
 
-    toggleViewApplication(placement_id){
-      this.selectedPlacementId = placement_id;
-      this.show_application = !this.show_application;
-
+    toggleViewApplication(placement_id) {
+      this.selectedPlacementId = placement_id
+      this.show_application = !this.show_application
     },
 
     async handlePlacementCreated() {
@@ -165,7 +154,7 @@ export default {
       await this.getdetails()
     },
 
-    async  togglePlacementStatus(placement) {
+    async togglePlacementStatus(placement) {
       try {
         const token = localStorage.getItem('token')
         const newStatus = !placement.status
@@ -190,25 +179,21 @@ export default {
       }
     },
 
-    
-    async deletePlacement(placement_id){
-      try{
+    async deletePlacement(placement_id) {
+      try {
         const token = localStorage.getItem('token')
-        const response = await axios.delete(
-          `http://127.0.0.1:5000/placement/${placement_id}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
+        const response = await axios.delete(`http://127.0.0.1:5000/placement/${placement_id}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
           },
-        )
+        })
         alert('Placement deleted successfully!')
-        this.getdetails() 
+        this.getdetails()
       } catch (error) {
         console.error('Error deleting placement: ', error)
         alert('Error deleting placement!')
       }
-    }
+    },
   },
 
   computed: {
@@ -217,12 +202,10 @@ export default {
     },
 
     filteredApplications() {
-        return this.applications.filter(
-          (application) => {
-            return application.status == 'shortlisted'
-          }
-        )
-      },
+      return this.applications.filter((application) => {
+        return application.status == 'shortlisted'
+      })
+    },
   },
 
   mounted() {
@@ -233,7 +216,5 @@ export default {
   components: {
     placement_form,
   },
-
-
 }
 </script>

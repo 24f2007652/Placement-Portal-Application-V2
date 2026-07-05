@@ -15,6 +15,9 @@ class ApprovalStatus(PyEnum):
     approved = "approved"
     rejected = "rejected"
     shortlisted = "shortlisted"
+    interview = "interview"
+    placed = "placed"
+    
 
 class BlacklistStatus(PyEnum):
     blacklisted = "blacklisted"
@@ -149,7 +152,8 @@ class Application (db.Model):
             'application_feedback': self.feedback,
             'interview_date': self.interview_date.isoformat() if self.interview_date else None,
             'company_name': self.placement.company.company_name,
-            'feedback': self.feedback
+            'feedback': self.feedback,
+            'company_blacklist_status': self.placement.company.blacklist_status,
         }
 
     

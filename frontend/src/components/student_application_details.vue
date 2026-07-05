@@ -3,10 +3,11 @@
 <div class="container">
     <div class="card mb-5">
         <div class="card-header">
-
-            <h4 >
+            
+            <h3>
                 Application #{{  current_application.application_id }}
-            </h4>
+            </h3>
+            <h4 class="text-danger" v-if="current_application.company_blacklist_status">Company Blacklisted :(</h4>
             
             <p> Job Title : {{ current_application.job_title }} </p>
             <span class="badge text-uppercase " 

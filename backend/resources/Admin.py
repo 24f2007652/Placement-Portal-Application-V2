@@ -58,7 +58,8 @@ class Admin(Resource):
                 return { 'message' : 'Access Denied. '}, 403
         
         company = Company.query.filter_by(company_id = company_id).first()
-        
+        placements = Placement.query.filter_by(company_id = company_id).all()
+       
         if not company:
             return {'message' : 'Invalid Company'}, 403
 
@@ -69,6 +70,19 @@ class Admin(Resource):
             return {'message' : 'Invalid Status'}, 403
         
         company.approval_status = ApprovalStatus[new_status]
+        
+        if new_status == 'rejected' or new_status == 'pending':
+            company.blacklist_status = True
+            for placement in placements:
+                placement.blacklist_status = True
+                placement.status = False
+            
+        if new_status == 'approved':
+            company.blacklist_status = False
+            for placement in placements:
+                placement.blacklist_status = False
+                placement.status = True
+                
         db.session.commit()
         
         return {'message' : 'Approval status updated ',
