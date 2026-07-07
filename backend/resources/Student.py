@@ -2,31 +2,47 @@ from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from models import User, Role, Student as StudentModel,db,Application,Placement
 from flask import request
+import os 
+from werkzeug.utils import secure_filename
+
+UPLOAD_FOLDER = "uploads/resumes"
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 
 class Student(Resource):
     @jwt_required()
     
-    def get(self):
+    def get(self, student_id =None):
         current_user  = get_jwt_identity()
         print(f"Current user:  {current_user}")
         user = User.query.filter_by(email = current_user). first()
-        student = StudentModel.query.filter_by(user_id = user.id).first()
-        applications  = Application.query.filter_by(student_id = student.student_id).all()
-        placements = Placement.query.all()
-        placement_ids = [app.placement_id for app in applications]
+        
+        if student_id is None:
+            student = StudentModel.query.filter_by(user_id = user.id).first()
+            applications  = Application.query.filter_by(student_id = student.student_id).all()
+            placements = Placement.query.all()
+            placement_ids = [app.placement_id for app in applications]
         
         
-        if student and user.role == Role.student:
-            return{
-                'message' : 'Weclome to Student Dashboard!',
-                'student': student.to_dict(),
-                'applications' : [application.to_dict() for application in applications],
-                'placements' : [placement.to_dict() for placement in placements],
-                'applied_placement_ids' : placement_ids
+        
+            if student and user.role == Role.student:
+                return{
+                    'message' : 'Weclome to Student Dashboard!',
+                    'student': student.to_dict(),
+                    'applications' : [application.to_dict() for application in applications],
+                    'placements' : [placement.to_dict() for placement in placements],
+                    'applied_placement_ids' : placement_ids
+                    
+                    
+                } , 200
+        else:
+            student = StudentModel.query.filter_by(student_id = student_id).first()
+            
+            if student and user.role == Role.admin:
+                return{
+                    'student' : student.to_dict()
+                },200
                 
-                
-            } , 200
         return {'message' : 'Access Denied. '}, 403
 
     @jwt_required()
@@ -51,34 +67,51 @@ class Student(Resource):
                 'message' : 'Invalid Student'
             }, 403
         
-        data = request.get_json()
-        
-        
         try:
-            if data.get('blacklist_status') is not None:
-                student.blacklist_status = data.get('blacklist_status')
-                
-            if data.get('student_name') is not None:
-                student.name  = data.get('student_name')
-                
-            if data.get('education') is not None:
-                student.education  = data.get('education')
-                
-            if data.get('skills') is not None:
-                student.skills  = data.get('skills')
-                
-            if data.get('branch') is not None:
-                student.branch  = data.get('branch')
-                
-            if data.get('resume_link') is not None:
-                student.resume_link  = data.get('resume_link')
-                
-                
-            db.session.commit()
             
-            return{
-                'message': 'Student updated successfully'},200
-        
+            if user.role == Role.admin:    
+                data = request.get_json()
+                
+                if data.get('blacklist_status') is not None:
+                    student.blacklist_status = data.get('blacklist_status')
+                    db.session.commit()
+                
+            else:    
+                student_name = request.form.get('student_name')
+                education = request.form.get('education')
+                skills = request.form.get('skills')
+                branch = request.form.get('branch')
+                file = request.files.get('resume_link')
+                
+                
+
+                if student_name is not None:
+                        student.name = student_name
+                        
+                if education is not None:
+                        student.education = education
+                        
+                if skills is not None:
+                        student.skills = skills
+                        
+                if branch is not None:
+                        student.branch = branch
+                        
+                if  file and file.filename != '' and file.filename is not None:
+                        safe_name = secure_filename(file.filename)
+                        filename = f"{student_name}_{safe_name}"
+                        save_path = os.path.join(UPLOAD_FOLDER, filename)
+                        file.save(save_path)
+                        updated_save_path = save_path.replace("\\", "/")
+
+                        student.resume_link  = updated_save_path
+                        
+                        
+                db.session.commit()
+                
+                return{
+                    'message': 'Student updated successfully'},200
+            
         except Exception as e:
             db.session.rollback()
             return {

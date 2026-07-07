@@ -1,8 +1,8 @@
 <template>
 
 <div class="container">
-    <div class="card mb-5">
-        <div class="card-header">
+    <div class="card mb-5 ">
+        <div class="card-header bg-secondary bg-gradient" style="--bs-bg-opacity: .3;">
             
             <h3>
                 Application #{{  current_application.application_id }}
@@ -12,7 +12,7 @@
             <p> Job Title : {{ current_application.job_title }} </p>
             <span class="badge text-uppercase " 
             v-bind:class="{ 
-                'bg-success': current_application.status === 'selected' || current_application.status === 'shortlisted', 
+                'bg-success': current_application.status === 'approved' || current_application.status === 'shortlisted', 
                 'bg-warning': current_application.status === 'pending', 
                 'bg-danger': current_application.status === 'rejected' 
                 }">
@@ -47,6 +47,29 @@
                 <div>{{ current_application.feedback }}</div>
             </p>
 
+            <p v-if="current_application.status === 'placed' || current_application.status === 'approved'">
+                <div class="small text-muted">Offer Letter</div>
+                <div class="row ">
+                    <div class="col-3">
+
+                        <button @click="viewOfferLetter(current_application.offer_letter_link) " class='btn btn-primary col-6 '>
+                            View Offer Letter
+                        </button>
+                    </div>
+                    <div class="col-2">
+
+                        <button @click="downloadOfferLetter(current_application.offer_letter_link)" class='btn btn-secondary '>
+                           Download Offer Letter
+                       </button>
+                    </div>
+                </div>
+                 <div>
+                   
+                </div>
+            </p>
+
+
+
 
             
         
@@ -73,6 +96,18 @@
 export default{
 
     props:['current_application'],
+
+    methods:{
+        viewOfferLetter(path) {
+            window.open(`http://127.0.0.1:5000/${path}`, "_blank")
+        },
+
+        downloadOfferLetter(path) {
+            window.open(`http://127.0.0.1:5000/download/${path}`, "_blank")
+        }
+        
+        
+    }
 
 
 }

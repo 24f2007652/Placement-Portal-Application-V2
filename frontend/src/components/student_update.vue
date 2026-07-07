@@ -20,7 +20,7 @@
       </div>
       <div>
         <label>Resume Link </label><br />
-        <input class="form-control" type="text" v-model="formdata.resume_link" required />
+        <input class="form-control mb-3" type="file" @change="selectFile" required />
       </div>
       <button class="btn btn-primary mt-3"type="submit">Submit</button>
     </form>
@@ -46,7 +46,7 @@ export default{
                 branch: this.student.branch,
                 education: this.student.education,
                 skills: this.student.skills,
-                resume_link: this.student.resume_link,
+                resume_link: null,
             },
             student_id: this.student.student_id,
         }
@@ -56,24 +56,31 @@ export default{
         
         async update(){
             const token = localStorage.getItem('token');
+            const payload = new FormData();
+            payload.append('student_name', this.formdata.student_name);
+            payload.append('branch', this.formdata.branch);
+            payload.append('education', this.formdata.education);
+            payload.append('skills', this.formdata.skills);
+            payload.append('resume_link', this.formdata.resume_link);
 
             const response = await axios.put(`http://127.0.0.1:5000/student/${this.student_id}` ,
-                {
-                    student_name : this.formdata.student_name,
-                    branch : this.formdata.branch,
-                    education : this.formdata.education,
-                    skills : this.formdata.skills,
-                    resume_link : this.formdata.resume_link,
-                },
+            payload,
+        
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
+                        'Content-Type': 'multipart/form-data',
+
                     },
                 },
                 
             )
 
-        }
+        },
+
+        selectFile(e){
+            this.formdata.resume_link = e.target.files[0]
+        }, 
 
 
 

@@ -96,6 +96,7 @@ class Student(db.Model):
     blacklist_status = Column(Boolean, default=False, nullable=False)
     CGPA = Column(Integer)
     year = Column(Integer)
+    
 
 
     
@@ -135,6 +136,7 @@ class Application (db.Model):
     date = Column(Date, default=func.current_date())
     feedback = Column(String(255), default="No feedback provided")
     interview_date = Column(Date, nullable=True)
+    offer_letter_link = Column(String(255), nullable=True)
     
     def to_dict(self):
         return {
@@ -154,6 +156,10 @@ class Application (db.Model):
             'company_name': self.placement.company.company_name,
             'feedback': self.feedback,
             'company_blacklist_status': self.placement.company.blacklist_status,
+            'resume_link': self.student.resume_link,
+            'offer_letter_link': self.offer_letter_link,
+            'student_cgpa': self.student.CGPA,
+            'student_year': self.student.year,
         }
 
     
@@ -194,6 +200,6 @@ class Placement(db.Model):
             'CGPA': self.CGPA,
             'year': self.year,
             'branch': self.branch.value,
-            'application_deadline': self.application_deadline.isoformat() 
+            'application_deadline': self.application_deadline.isoformat(),
         }
 

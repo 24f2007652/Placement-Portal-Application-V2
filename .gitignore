@@ -221,3 +221,4 @@ __marimo__/
 /backend/instance
 /backend/seed_data.py
 frontend/src/views/admin_student_details.vue
+backend/uploads

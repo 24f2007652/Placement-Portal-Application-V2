@@ -3,6 +3,11 @@ from flask_jwt_extended import jwt_required, get_jwt_identity
 from models import User, Role, Application as ApplicationModel, db, ApprovalStatus,Student
 from flask import request
 from datetime import date
+import os
+from werkzeug.utils import secure_filename
+
+UPLOAD_FOLDER = "uploads/offer_letters"
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 class Application(Resource):
     
@@ -41,18 +46,30 @@ class Application(Resource):
             return {'message' : 'Invalid Application'}, 403
         
         try:
-            data = request.get_json()
-            new_status = data.get('status')
-            new_feedback = data.get('feedback')
-            new_interview_date = data.get('interview_date')
+            new_status = request.form.get('status')
+            new_feedback = request.form.get('feedback')
+            new_interview_date = request.form.get('interview_date')
+            offer_letter = request.files.get('offer_letter')
+            
 
-            if data.get('status') is not None :
+            
+            if  offer_letter and offer_letter.filename != '' and offer_letter.filename is not None:
+                safe_name = secure_filename(offer_letter.filename)
+                filename = f"offer_letter_{application_id}_{safe_name}"
+                save_path = os.path.join(UPLOAD_FOLDER, filename)
+                offer_letter.save(save_path)
+            
+                updated_save_path = save_path.replace("\\", "/")
+                
+                application.offer_letter_link = updated_save_path
+            
+            if new_status is not None :
                 application.status = ApprovalStatus[new_status]
-            if data.get('feedback') is not None :
+            if new_feedback is not None :
                 application.feedback = new_feedback
-            if data.get('interview_date') is not None:
+            if new_interview_date is not None and new_interview_date != '':
                 application.interview_date = date.fromisoformat(new_interview_date)
-
+     
             db.session.commit()
             return {'message' : 'Application status updated successfully!'}, 200
         except Exception as e :

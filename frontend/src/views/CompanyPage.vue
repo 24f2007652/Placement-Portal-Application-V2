@@ -41,14 +41,22 @@ import application_details from '@/components/application_details.vue'
             <td>{{ placement.job_description }}</td>
             <td>{{ placement.job_salary }}</td>
             <td>
-              <button @click="togglePlacementStatus(placement)">
-                {{ placement.status ? 'Active' : 'Closed' }}
-              </button>
-              <button @click="toggleViewApplication(placement.placement_id)">View Details</button>
+              <div class=" btn-group">
+                
+                   <button class="btn btn-secondary me-3 btn-sm"   @click="togglePlacementStatus(placement)">
+                    {{ placement.status ? 'Active' : 'Closed' }}
+                  </button>
+                
+                
+                  <button class = "btn btn-primary btn-sm"  @click="toggleViewApplication(placement.placement_id)">View Details</button>
+
+                  
+              </div>
+             
             </td>
             <td>{{ applications_count }}</td>
             <td>
-              <button @click="deletePlacement(placement.placement_id)">Delete</button>
+              <button  class = "btn btn-danger" @click="deletePlacement(placement.placement_id)">Delete</button>
             </td>
           </tr>
         </tbody>
@@ -61,7 +69,7 @@ import application_details from '@/components/application_details.vue'
         :status_options="status_options"
       />
 
-      <h2>Shortlisted Candidates</h2>
+      <h2>Shortlisted / Approved Candidates</h2>
       <table class="table table-bordered">
         <thead>
           <tr>
@@ -118,12 +126,16 @@ export default {
 
     async getdetails() {
       const token = localStorage.getItem('token')
+      try{
       const response = await axios.get('http://127.0.0.1:5000/company', {
         headers: {
           Authorization: `Bearer ${token}`,
         },
-      })
+          })
 
+    
+
+    
       const data = response.data
       localStorage.setItem('approval_status', data.approval_status)
       this.approval_status = data.approval_status
@@ -138,6 +150,17 @@ export default {
       if (this.approval_status === 'pending' || this.approval_status === 'rejected') {
         alert('Your approval is still pending. Please wait for the admin to approve your account.')
       }
+    }
+
+      catch (error) {
+      if (error.response && error.response.status === 401) {
+        alert('Session expired. Please log in again.')
+        this.$router.push('/login')
+      } else {
+        alert('Error fetching company details. Please try again later.')
+        console.error('Error fetching company details: ', error)
+      }
+    }
     },
 
     toggleForm() {
@@ -203,7 +226,7 @@ export default {
 
     filteredApplications() {
       return this.applications.filter((application) => {
-        return application.status == 'shortlisted'
+        return application.status == 'shortlisted' || application.status == 'approved' || application.status == 'placed'
       })
     },
   },

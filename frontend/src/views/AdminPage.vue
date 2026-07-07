@@ -2,138 +2,190 @@
   <div class="container">
     <h1>Admin Dashboard</h1>
 
-  <h4>
-    Total Companies: {{ total_companies }} <br />
-    Total Students: {{ total_students }} <br />
-    Total Applications: {{ total_applications }}<br />
-    Total Job Positions: {{ total_job_positions }}<br />
-  </h4>
+  
 
-  <h2>Companies</h2>
-  <input class="form-control" type="text" v-model="search_company" placeholder="Search company ... " />
-  <table class="table table-bordered">
-    <thead>
-      <tr>
-        <th>Company ID</th>
-        <th>Company Name</th>
-        <th>HR Contact</th>
-        <th>Profile</th>
-        <th>Approval Status</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr v-for="company in filteredCompanies" :key="company.company_id">
-        <td>{{ company.company_id }}</td>
-        <td>{{ company.company_name }}</td>
-        <td>{{ company.hr_contact }}</td>
-        <td>{{ company.profile }}</td>
-        
-        <td>
-          <select @change="toggleCompanyApproval(company, $event)" :value="company.approval_status">
-            <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
-            <option value="rejected">Rejected</option>
-          </select>
-        </td>
-        <td>
-          <button @click="toggleCompanyBlacklist(company)">
-            {{ company.blacklist_status ? 'Unblacklist' : 'Blacklist' }}
-          </button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-  <p v-if="filteredCompanies.length === 0">No companies found.</p>
+    <div class="row row-cols-1 row-cols-md-4 g-4 mb-4">
+      <div class="col">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title">Total Companies</h5>
+          </div>
+          <div class="card-body">
+            <h5 class="card-title">{{ total_companies }}</h5>
+          </div>
+        </div>
+      </div>
 
+      <div class="col">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title">Total Students</h5>
+          </div>
+          <div class="card-body">
+            <h5 class="card-title">{{ total_students }}</h5>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title">Total Application</h5>
+          </div>
+          <div class="card-body">
+            <h5 class="card-title">{{ total_applications }}</h5>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title">Total Job Positions</h5>
+          </div>
+          <div class="card-body">
+            <h5 class="card-title">{{ total_job_positions }}</h5>
+          </div>
+        </div>
+      </div>
+    </div>
 
-  <br>
-  <br>
+    <h2>Companies</h2>
+    <input
+      class="form-control mb-3"
+      type="text"
+      v-model="search_company"
+      placeholder="Search company ... "
+    />
+    <table class="table table-bordered table-responsive table-hover">
+      <thead class="table-dark">
+        <tr>
+          <th>Company ID</th>
+          <th>Company Name</th>
+          <th>HR Contact</th>
+          <th>Profile</th>
+          <th>Approval Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="company in filteredCompanies" :key="company.company_id">
+          <td>{{ company.company_id }}</td>
+          <td>{{ company.company_name }}</td>
+          <td>{{ company.hr_contact }}</td>
+          <td>{{ company.profile }}</td>
 
-  <h2>Students</h2>
-  <input class="form-control" type="text" v-model="search_student" placeholder="Search student ... " />
-  <table class="table table-bordered">
-    <thead>
-      <tr>
-        <th>Student ID</th>
-        <th>Student Name</th>
-        <th>Branch</th>
-        <th>Blacklist Status</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr v-for="student in filteredStudents" :key="student.student_id">
-        <td>{{ student.student_id }}</td>
-        <td>{{ student.student_name }}</td>
-        <td>{{ student.branch }}</td>
-        <td>
-          <button @click="toggleStudentBlacklist(student)" class="btn btn-danger">
-            {{ student.blacklist_status ? 'Unblacklist' : 'Blacklist' }}
-          </button>
-        </td>
-        
-      </tr>
-    </tbody>
-  </table>
-  <p v-if="filteredStudents.length === 0">No students found.</p>
+          <td>
+            <select
+              @change="toggleCompanyApproval(company, $event)"
+              :value="company.approval_status"
+              class="form-select"
+            >
+              <option value="pending" class="form-option">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </td>
+          <td>
+            <button @click="toggleCompanyBlacklist(company)" class="btn btn-danger me-4">
+              {{ company.blacklist_status ? 'Unblacklist' : 'Blacklist' }}
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p v-if="filteredCompanies.length === 0">No companies found.</p>
 
+    <br />
+    <br />
 
-  <h2>Drives</h2>
-  <table class="table table-bordered">
-    <thead>
-      <tr>
-        <th> Placement ID</th>
-        <th>Company ID</th>
-        <th>Job Title</th>
-        <th>Job Description</th>
-        <th>Salary</th>
-        <th>Actions</th>
-      </tr>
+    <h2>Students</h2>
+    <input
+      class="form-control mb-3"
+      type="text"
+      v-model="search_student"
+      placeholder="Search student ... "
+    />
+    <table class="table table-bordered table-responsive table-hover">
+      <thead class="table-dark">
+        <tr>
+          <th>Student ID</th>
+          <th>Student Name</th>
+          <th>Branch</th>
+          <th>Blacklist Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="student in filteredStudents" :key="student.student_id">
+          <td>{{ student.student_id }}</td>
+          <td>{{ student.student_name }}</td>
+          <td>{{ student.branch }}</td>
+          <td>
+            <button @click="toggleStudentBlacklist(student)" class="btn btn-danger me-4">
+              {{ student.blacklist_status ? 'Unblacklist' : 'Blacklist' }}
+            </button>
 
-    </thead>
-    <tbody>
-      <tr v-for="placement in placements" :key="placement.placement_id">
-        <td>{{ placement.placement_id }}</td>
-        <td>{{ placement.company_id }}</td>
-        <td>{{ placement.job_title }}</td>
-        <td>{{ placement.job_description }}</td>
-        <td>{{ placement.job_salary }}</td>
-        <td>
-          <button @click="deletePlacement(placement.placement_id)">Delete</button>
-        </td>
-      </tr>
-    </tbody>
+            <button @click="student_details(student.student_id)" class="btn btn-primary">
+              View Details
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <p v-if="filteredStudents.length === 0">No students found.</p>
 
-  </table>
+    <h2>Drives</h2>
+    <table class="table table-bordered table-responsive table-hover">
+      <thead class="table-dark">
+        <tr>
+          <th>Placement ID</th>
+          <th>Company ID</th>
+          <th>Job Title</th>
+          <th>Job Description</th>
+          <th>Salary</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="placement in placements" :key="placement.placement_id">
+          <td>{{ placement.placement_id }}</td>
+          <td>{{ placement.company_id }}</td>
+          <td>{{ placement.job_title }}</td>
+          <td>{{ placement.job_description }}</td>
+          <td>{{ placement.job_salary }}</td>
+          <td>
+            <button @click="deletePlacement(placement.placement_id)" class="btn btn-danger m-2">
+              Delete
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
 
-  <h2>Applications</h2>
-  <table class="table table-bordered">
-    <thead>
-      <tr>
-        <th>Application ID</th>
-        <th>Student ID</th>
-        <th>Placement ID</th>
-        <th>Job Title</th>
-        <th>Status</th>
-        <th>Date</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr v-for="application in applications" :key="application.application_id">
-        <td>{{ application.application_id }}</td>
-        <td>{{ application.student_id }}</td>
-        <td>{{ application.placement_id }}</td>
-        <td>{{ application.job_title }}</td>
-        <td>{{ application.status }}</td>
-        <td>{{ application.date }}</td>
-      </tr>
-    </tbody>
-  </table>
- </div>
+    <h2>Applications</h2>
+    <table class="table table-bordered table-responsive table-hover">
+      <thead class="table-dark">
+        <tr>
+          <th>Application ID</th>
+          <th>Student ID</th>
+          <th>Placement ID</th>
+          <th>Job Title</th>
+          <th>Status</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="application in applications" :key="application.application_id">
+          <td>{{ application.application_id }}</td>
+          <td>{{ application.student_id }}</td>
+          <td>{{ application.placement_id }}</td>
+          <td>{{ application.job_title }}</td>
+          <td>{{ application.status }}</td>
+          <td>{{ application.date }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </template>
 
- 
-  
 <script>
 import axios from 'axios'
 
@@ -256,26 +308,26 @@ export default {
       }
     },
 
-
-    async deletePlacement(placement_id){
-      try{
+    async deletePlacement(placement_id) {
+      try {
         const token = localStorage.getItem('token')
-        const response = await axios.delete(
-          `http://127.0.0.1:5000/placement/${placement_id}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
+        const response = await axios.delete(`http://127.0.0.1:5000/placement/${placement_id}`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
           },
-        )
+        })
         alert('Placement deleted successfully!')
-        this.getdetails() 
+        this.getdetails()
       } catch (error) {
         console.error('Error deleting placement: ', error)
         alert('Error deleting placement!')
       }
     },
-    
+
+    student_details(fetched_student_id) {
+      const current_student_id = localStorage.setItem('current_student_id', fetched_student_id)
+      this.$router.push('admin_student_details')
+    },
   },
 
   computed: {
@@ -283,27 +335,25 @@ export default {
       if (!this.search_company) {
         return this.companies
       }
-      const lowerCaseSearch = this.search_company.toLowerCase();
-      return this.companies.filter(company => {
-        return (
-          company.company_name.toLowerCase().includes(lowerCaseSearch)
-        )
-      });
+      const lowerCaseSearch = this.search_company.toLowerCase()
+      return this.companies.filter((company) => {
+        return company.company_name.toLowerCase().includes(lowerCaseSearch)
+      })
     },
 
-    filteredStudents(){
-      if(!this.search_student){
+    filteredStudents() {
+      if (!this.search_student) {
         return this.students
       }
-      const lowerCaseSearch = this.search_student.toLowerCase();
-      return this.students.filter(student=>{
-        return(
+      const lowerCaseSearch = this.search_student.toLowerCase()
+      return this.students.filter((student) => {
+        return (
           student.student_name.toLowerCase().includes(lowerCaseSearch) ||
-          student.branch.toLowerCase().includes(lowerCaseSearch) 
+          student.branch.toLowerCase().includes(lowerCaseSearch)
         )
-      });
-    } 
-   },
+      })
+    },
+  },
   mounted() {
     this.checkUser()
     this.getdetails()

@@ -7,7 +7,7 @@ import student_application from '@/components/student_application_details.vue'
     <h1>Student Dashboard</h1>
     <h3>Welcome {{ student.student_name }}</h3>
     <div class="card mb-5">
-        <div class="card-header">
+        <div class="card-header bg-secondary bg-gradient" style="--bs-bg-opacity: .3;">
 
             <h4 >
                 Student Details 
@@ -35,6 +35,12 @@ import student_application from '@/components/student_application_details.vue'
             <p>
                 <div class="small text-muted">Student Year</div>
                 <div>{{ student.year }}</div>
+            </p>
+
+            <p>
+              <button @click="viewResume(student.resume_link)"class='btn btn-primary'>
+                  View Resume
+              </button> <br>
             </p>
             
         
@@ -216,6 +222,10 @@ export default {
         (application) => application.application_id === current_application_id,
       )
       this.toggle_student_application = true;
+    },
+
+    viewResume(path) {
+            window.open(`http://127.0.0.1:5000/${path}`, "_blank")
     },
   },
   mounted() {

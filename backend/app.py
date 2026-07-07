@@ -1,5 +1,5 @@
 #This is the milestone 1.
-from flask import Flask
+from flask import Flask, send_from_directory
 from seed_data import seed_database
 from models import db
 from flask_cors import CORS
@@ -14,6 +14,7 @@ from resources.Student_register import StudentRegister
 from resources.Company_register import CompanyRegister
 from resources.Placements import Placement
 from resources.Application import Application
+import os
 
 app=Flask(__name__)
 
@@ -42,6 +43,21 @@ api.add_resource(StudentRegister, "/student_register")
 api.add_resource(CompanyRegister, "/company_register")
 api.add_resource(Placement, "/placement", "/placement/<int:placement_id>")
 api.add_resource(Application, "/application", "/application/<int:application_id>")
+
+@app.route('/uploads/resumes/<path:filename>')
+def serve_resume(filename):
+    return send_from_directory('uploads/resumes', filename)
+
+@app.route('/uploads/offer_letters/<path:filename>')
+def serve_offer_letter(filename):
+    return send_from_directory('uploads/offer_letters', filename)
+
+@app.route('/download/uploads/offer_letters/<path:filename>')
+def download_offer_letter(filename):
+    return send_from_directory('uploads/offer_letters', filename, as_attachment=True)
+
+
+
 with app.app_context():
     #db.drop_all()
     db.create_all()
