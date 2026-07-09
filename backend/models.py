@@ -105,6 +105,8 @@ class Student(db.Model):
 
     def to_dict(self):
         return{
+            'student_email' : self.user.email,
+            'student_password' : self.user.password,
             'student_id' : self.student_id,
             'student_name' : self.name,
             'education' : self.education,

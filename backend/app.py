@@ -100,6 +100,7 @@ print(app.config["result_backend"])
 init_celery(app)
 
 import tasks.daily_reminder
+import tasks.interview_reminder
 
 with app.app_context():
     #db.drop_all()

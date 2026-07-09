@@ -46,7 +46,7 @@ import student_application from '@/components/student_application_details.vue'
         
         </div>
     </div>
-    <student_update v-if="updateToggle" :student="student" />
+    <student_update v-if="updateToggle" :student="student" :branches="branches" />
     <button class="btn btn-primary" @click="toggleUpdateForm()">Update Profile</button>
 
 
@@ -148,6 +148,7 @@ export default {
       toggle_student_application: false,
       current_application: {},
       applied_placement_ids: [],
+      branches:[],
 
     }
   },
@@ -163,19 +164,28 @@ export default {
 
     async getDetails() {
       const token = localStorage.getItem('token')
+      try {
+        const response = await axios.get('http://127.0.0.1:5000/student', {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        })
 
-      const response = await axios.get('http://127.0.0.1:5000/student', {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
-
-      const data = response.data
-      this.student = data.student
-      this.student_id = data.student.student_id
-      this.applications = data.applications
-      this.placements = data.placements
-      this.applied_placement_ids = data.applied_placement_ids
+        const data = response.data
+        this.student = data.student
+        this.student_id = data.student.student_id
+        this.applications = data.applications
+        this.placements = data.placements
+        this.applied_placement_ids = data.applied_placement_ids
+        this.branches = data.branches
+      } catch (error) {
+        if (error.response && error.response.status === 403) {
+          alert('You are blacklisted. Please contact the admin for further assistance.')
+          this.$router.push('/login')
+        } else {
+          alert('Error fetching student details. Please try again later.')
+        }
+      }
     },
 
     toggleUpdateForm() {

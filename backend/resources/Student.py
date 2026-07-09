@@ -1,6 +1,6 @@
 from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt_identity
-from models import User, Role, Student as StudentModel,db,Application,Placement
+from models import User, Role, Student as StudentModel,db,Application,Placement, Branch
 from flask import request
 import os 
 from werkzeug.utils import secure_filename
@@ -26,12 +26,17 @@ class Student(Resource):
         
         
             if student and user.role == Role.student:
+                if student.blacklist_status:
+                    return{
+                        'error' : 'You are blacklisted. Please contact the admin for further assistance.',
+                    }, 403
                 return{
                     'message' : 'Weclome to Student Dashboard!',
                     'student': student.to_dict(),
                     'applications' : [application.to_dict() for application in applications],
                     'placements' : [placement.to_dict() for placement in placements],
-                    'applied_placement_ids' : placement_ids
+                    'applied_placement_ids' : placement_ids,
+                    'branches' : [branch.value for branch in Branch]
                     
                     
                 } , 200
@@ -76,15 +81,24 @@ class Student(Resource):
                     student.blacklist_status = data.get('blacklist_status')
                     db.session.commit()
                 
-            else:    
+            else:
+                student_email = request.form.get('student_email')
+                student_password = request.form.get('student_password')    
                 student_name = request.form.get('student_name')
+                branch = request.form.get('branch')
+                year = request.form.get('year')
+                cgpa = request.form.get('cgpa')
                 education = request.form.get('education')
                 skills = request.form.get('skills')
-                branch = request.form.get('branch')
                 file = request.files.get('resume_link')
                 
                 
 
+                if student_email is not None:
+                        student.user.email = student_email
+                if student_password is not None:
+                        student.user.password = student_password
+                        
                 if student_name is not None:
                         student.name = student_name
                         
@@ -96,6 +110,12 @@ class Student(Resource):
                         
                 if branch is not None:
                         student.branch = branch
+
+                if year is not None:
+                        student.year = year
+
+                if cgpa is not None:
+                        student.CGPA = cgpa
                         
                 if  file and file.filename != '' and file.filename is not None:
                         safe_name = secure_filename(file.filename)

@@ -28,6 +28,8 @@ class StudentRegister(Resource):
         email = request.form.get("email")
         password = request.form.get("password")
         name = request.form.get("name")
+        cgpa = request.form.get("cgpa")
+        year = request.form.get("year")
         education = request.form.get("education")
         branch = request.form.get("branch")
         skills = request.form.get("skills")
@@ -47,6 +49,8 @@ class StudentRegister(Resource):
 
         new_student = Student(
             name =name,
+            CGPA = cgpa,
+            year = year,
             education = education,
             branch = branch,
             skills = skills,

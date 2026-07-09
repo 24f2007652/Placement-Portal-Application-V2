@@ -3,24 +3,45 @@
 <div class = "container">
     <form @submit.prevent="update()" class = "form-group">
       <div>
+        <label>Email </label><br />
+        <input class="form-control"type="email" v-model="formdata.student_email"  />
+      </div>
+      <div>
+        <label>Password </label><br />
+        <input class="form-control"type="password" v-model="formdata.student_password"  />
+      </div>
+      <div>
         <label>Name </label><br />
-        <input class="form-control"type="text" v-model="formdata.student_name" required />
+        <input class="form-control"type="text" v-model="formdata.student_name"  />
       </div>
       <div>
         <label>Branch </label><br />
-        <input class="form-control" type="text" v-model="formdata.branch" required />
+        <select class="form-control" v-model="formdata.branch" >
+          <option value="">Select Branch</option>
+          <option v-for="branch in branches" :value="branch">
+            {{ branch }}
+          </option>
+        </select>
+      </div>
+      <div>
+        <label>Year </label><br />
+        <input class="form-control"type="number" v-model="formdata.year"  />
+      </div>
+      <div>
+        <label>CGPA </label><br />
+        <input class="form-control"type="number" v-model="formdata.cgpa"  />
       </div>
       <div>
         <label>Education </label><br />
-        <input class="form-control" type="text" v-model="formdata.education" required />
+        <input class="form-control" type="text" v-model="formdata.education"  />
       </div>
       <div>
         <label>Skills </label><br />
-        <input class="form-control" type="text" v-model="formdata.skills" required />
+        <input class="form-control" type="text" v-model="formdata.skills"  />
       </div>
       <div>
         <label>Resume Link </label><br />
-        <input class="form-control mb-3" type="file" @change="selectFile" required />
+        <input class="form-control mb-3" type="file" @change="selectFile"  />
       </div>
       <button class="btn btn-primary mt-3"type="submit">Submit</button>
     </form>
@@ -42,8 +63,12 @@ export default{
 
         return{
             formdata: {
+                student_email : this.student.student_email,
+                student_password : this.student.student_password,
                 student_name: this.student.student_name,
                 branch: this.student.branch,
+                year : this.student.year,
+                cgpa : this.student.CGPA,
                 education: this.student.education,
                 skills: this.student.skills,
                 resume_link: null,
@@ -51,14 +76,19 @@ export default{
             student_id: this.student.student_id,
         }
     },
-    props : ['student'],
+    props : ['student','branches'],
     methods:{
         
         async update(){
             const token = localStorage.getItem('token');
             const payload = new FormData();
+
+            payload.append('student_email', this.formdata.student_email);
+            payload.append('student_password', this.formdata.student_password);
             payload.append('student_name', this.formdata.student_name);
             payload.append('branch', this.formdata.branch);
+            payload.append('year', this.formdata.year);
+            payload.append('cgpa', this.formdata.cgpa);
             payload.append('education', this.formdata.education);
             payload.append('skills', this.formdata.skills);
             payload.append('resume_link', this.formdata.resume_link);
