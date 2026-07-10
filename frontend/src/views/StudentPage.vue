@@ -42,6 +42,12 @@ import student_application from '@/components/student_application_details.vue'
                   View Resume
               </button> <br>
             </p>
+
+            <p>
+              <button class="btn btn-primary" @click="exportApplications(student.student_id)">
+                Export Application
+              </button>
+            </p>
             
         
         </div>
@@ -237,7 +243,33 @@ export default {
     viewResume(path) {
             window.open(`http://127.0.0.1:5000/${path}`, "_blank")
     },
+
+    async exportApplications(current_student_id){
+      const token = localStorage.getItem('token')
+      const student_id = current_student_id
+
+      try{
+          const response = await axios.post(`http://127.0.0.1:5000/student/export/${student_id}`, 
+          {}
+          ,{
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          })
+
+          alert("Export started.")
+
+
+      }
+      catch(error){
+        console.error(error)
+        alert("Failed to start export")
+      }
+       
+    }
+
   },
+
   mounted() {
     this.checkUser()
     this.getDetails()

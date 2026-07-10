@@ -175,6 +175,7 @@ class Placement(db.Model):
     skill_required= Column(String(255), nullable=False)
     status =  Column(Boolean, default=True, nullable=False)
 
+    created_at =Column(Date, default=func.current_date())
     
     #eligibility criteruia
     CGPA = Column(Integer)

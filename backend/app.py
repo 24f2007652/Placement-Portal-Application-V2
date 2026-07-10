@@ -14,6 +14,7 @@ from resources.Student_register import StudentRegister
 from resources.Company_register import CompanyRegister
 from resources.Placements import Placement
 from resources.Application import Application
+from resources.ExportCSV import ExportCSV
 import os
 
 from flask_mail import Mail, Message
@@ -81,6 +82,7 @@ api.add_resource(StudentRegister, "/student_register")
 api.add_resource(CompanyRegister, "/company_register")
 api.add_resource(Placement, "/placement", "/placement/<int:placement_id>")
 api.add_resource(Application, "/application", "/application/<int:application_id>")
+api.add_resource(ExportCSV,"/student/export/<int:student_id>")
 
 
 @app.route('/uploads/resumes/<path:filename>')
@@ -101,6 +103,7 @@ init_celery(app)
 
 import tasks.daily_reminder
 import tasks.interview_reminder
+import tasks.monthly_report
 
 with app.app_context():
     #db.drop_all()
