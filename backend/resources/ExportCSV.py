@@ -1,6 +1,8 @@
 from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from models import User , Role
+from tasks.generate_csv_report import generate_csv_report
+
 
 class ExportCSV(Resource):
     
@@ -15,10 +17,12 @@ class ExportCSV(Resource):
             return {
                 'message' : 'Access Denied'
             },400
-            
-            
+        
+        task = generate_csv_report.delay(student_id) # type: ignore
+        
         return{
-            'message' : 'the export has started'
+            'message' : 'the export has started',
+            'task_id' : task.id
         },202
         
         

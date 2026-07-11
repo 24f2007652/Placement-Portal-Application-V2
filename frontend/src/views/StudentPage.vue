@@ -155,6 +155,7 @@ export default {
       current_application: {},
       applied_placement_ids: [],
       branches:[],
+      task_id: null,
 
     }
   },
@@ -257,7 +258,29 @@ export default {
           },
           })
 
+          this.task_id = response.data.task_id
+          
           alert("Export started.")
+          const timer = setInterval(async () => {
+            const statusResponse = await axios.get(
+              `http://127.0.0.1:5000/student/export/status/${this.task_id}`,
+              {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                },
+              }
+            );
+
+            if (statusResponse.data.state === "SUCCESS") {
+              clearInterval(timer);
+              alert("CSV export completed!");
+            }
+
+            if (statusResponse.data.state === "FAILURE") {
+              clearInterval(timer);
+              alert("CSV export failed.");
+            }
+          }, 2000);
 
 
       }
@@ -269,6 +292,7 @@ export default {
     }
 
   },
+
 
   mounted() {
     this.checkUser()

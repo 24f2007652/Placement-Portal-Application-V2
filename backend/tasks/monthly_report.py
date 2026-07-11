@@ -56,7 +56,7 @@ def send_monthly_report():
     print(no_placements_conducted)
     
     send_email(
-        recipients=[admin.email],
+        recipients=[admin.user.email],
         subject="Monthly Report",
         html=f"""
         <h2>Monthly Report</h2>

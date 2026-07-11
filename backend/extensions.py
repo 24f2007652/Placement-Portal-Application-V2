@@ -11,6 +11,7 @@ def init_celery(flask_app):
         broker_connection_retry_on_startup=True,
     )
     
+    celery.conf.task_track_started = True
     celery.conf.beat_schedule = beat_schedule
 
 

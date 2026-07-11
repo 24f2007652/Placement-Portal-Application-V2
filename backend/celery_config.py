@@ -26,6 +26,7 @@ beat_schedule = {
         "task" : "tasks.monthly_report.send_monthly_report",
         #"schedule" : 30.0
         "schedule": crontab(hour=9, minute=0, day_of_month='1'), 
-    }
+    },
+    
 
 }
