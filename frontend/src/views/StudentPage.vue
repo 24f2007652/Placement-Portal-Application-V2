@@ -113,6 +113,7 @@ import student_application from '@/components/student_application_details.vue'
           <!-- <th>Application ID</th> -->
           <th>Company Name</th>
           <th>Job Title</th>
+          <th>Blacklist Status</th>
           <th>Action</th>
         </tr>
       </thead>
@@ -121,12 +122,23 @@ import student_application from '@/components/student_application_details.vue'
           <!-- <td>{{ application.application_id }}</td> -->
           <td>{{ application.company_name }}</td>
           <td>{{ application.job_title }}</td>
+          <td class="text-center">
+            <span :class="application.blacklist_status ? 'badge bg-danger' : 'badge bg-success'">
+              {{ application.blacklist_status ? 'Cancelled' : 'Active' }}
+            </span>
+          </td>
           <td>
             <button
-              class="btn btn-primary"
+              class="btn btn-primary m-2"
               @click="toggleStudentApplication(application.application_id)"
             >
               More Details
+            </button>
+            <button
+              :class="application.blacklist_status ? 'btn btn-success' : 'btn btn-danger'"
+              @click="cancelApplication(application.application_id, application.blacklist_status)"
+            >
+              {{application.blacklist_status ? 'Re-apply' : 'Cancel'}}
             </button>
           </td>
         </tr>
@@ -282,6 +294,8 @@ export default {
             }
           }, 2000);
 
+          
+
 
       }
       catch(error){
@@ -289,11 +303,31 @@ export default {
         alert("Failed to start export")
       }
        
-    }
+    },
+
+    async cancelApplication(current_application_id, current_status) {
+      const token = localStorage.getItem('token')
+      const status = !current_status
+      try {
+        await axios.put(
+          `http://127.0.0.1:5000/application/${current_application_id}`,
+          {
+            status: status,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+        this.getDetails();
+      } catch (error) {
+        console.error(error);
+        alert("Failed to cancel application");
+      }
+    },
 
   },
-
-
   mounted() {
     this.checkUser()
     this.getDetails()

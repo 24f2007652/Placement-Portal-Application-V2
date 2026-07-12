@@ -20,7 +20,7 @@ import os
 
 from flask_mail import Mail, Message
 from dotenv import load_dotenv
-from extensions import mail
+from extensions import mail, cache
 from extensions import celery,init_celery
 from flask_caching import Cache
 
@@ -64,7 +64,7 @@ app.config['CACHE_REDIS_PORT'] = 6379
 app.config['CACHE_REDIS_DB'] = 1
 app.config['CACHE_REDIS_URL'] = 'redis://localhost:6379/1'
 app.config['CACHE_DEFAULT_TIMEOUT'] = 60
-cache = Cache(app)
+cache.init_app(app)
 
 
 #Celery config 
@@ -108,6 +108,7 @@ import tasks.monthly_report
 import tasks.generate_csv_report
 
 with app.app_context():
+    cache.clear()
     #db.drop_all()
     db.create_all()
     #seed_database()

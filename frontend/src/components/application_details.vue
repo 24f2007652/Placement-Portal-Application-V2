@@ -10,6 +10,7 @@
         <th>Application ID</th>
         <th>Student Name</th>
         <th>Job Title</th>
+        <th>Blacklist Status</th>
         <th>Actions</th>
       </tr>
     </thead>
@@ -19,8 +20,13 @@
         
         <td>{{ application.student_name }}</td>
         <td>{{ application.job_title }}</td>
+        <td class="text-center">
+            <span :class="application.blacklist_status ? 'badge bg-danger' : 'badge bg-success'">
+              {{ application.blacklist_status ? 'Cancelled' : 'Active' }}
+            </span>
+          </td>
         <td>
-          <button class="btn btn-primary " @click="student_application(application.application_id)">Review Application</button>
+          <button :class="application.blacklist_status ? 'btn btn-danger disabled' : 'btn btn-primary' " @click="student_application(application.application_id)">Review Application</button>
         </td>
         
       </tr>

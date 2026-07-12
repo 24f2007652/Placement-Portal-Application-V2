@@ -1,20 +1,35 @@
 <template>
-  <div>
-    <h3>Login</h3>
+  <div class="container mt-5" style="max-width: 400px;">
+    <h2 class="text-center mb-4">Login</h2>
+
     <form @submit.prevent="login">
-      <div>
-        <label>Email </label><br>
-        <input type="email" v-model="formdata.email" required />
-      </div>
-      <div>
-        <label>Password </label><br>
-        <input type="password" v-model="formdata.password" required />
-      </div>
-      <button type="submit">Submit</button>
+
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input
+                type="email"
+                class="form-control"
+                v-model="formdata.email"
+                required
+            >
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input
+                type="password"
+                class="form-control"
+                v-model="formdata.password"
+                required
+            >
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">
+            Login
+        </button>
+
     </form>
-    <br />
-    
-  </div>
+</div>
 </template>
 
 <script>

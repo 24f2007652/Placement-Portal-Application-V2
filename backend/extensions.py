@@ -1,7 +1,16 @@
 from flask_mail import Mail
 from celery import Celery
 from celery_config import beat_schedule
+from flask_caching import Cache
+
+cache = Cache()
+
+
+
+
 mail = Mail()
+
+
 celery = Celery()
 
 def init_celery(flask_app):

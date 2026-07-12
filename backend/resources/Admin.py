@@ -2,21 +2,23 @@ from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt_identity 
 from models import User, Role, db, Admin as AdminModel, Company, Student, ApprovalStatus,Job_position, Application,Placement
 from flask import request
+from extensions import cache
+import time
+
 
 class Admin(Resource):
     @jwt_required()
+    @cache.cached(key_prefix="admin-dashboard", timeout=120)
     def get(self):
         current_user = get_jwt_identity()
         print(f"Current User : {current_user}")
         user = User.query.filter_by(email = current_user).first()
         
-        #Fetching companies
+        #time.sleep(5)
         companies = Company.query.all()
         
-        #Feteching Students
         students = Student.query.all()
         
-        #placement
         placements = (Placement.query.join(Company)
                       .filter(
                           Company.approval_status == ApprovalStatus.approved,
@@ -82,8 +84,11 @@ class Admin(Resource):
             for placement in placements:
                 placement.blacklist_status = False
                 placement.status = True
-                
+        
         db.session.commit()
+        cache.delete("admin-dashboard")
+        cache.delete("company-dashboard")
+        cache.delete("student-dashboard")
         
         return {'message' : 'Approval status updated ',
                 'company' : company.company_name

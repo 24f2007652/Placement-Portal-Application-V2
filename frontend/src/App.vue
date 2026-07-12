@@ -1,9 +1,10 @@
 <script setup>
-import router from './router';
 
+import Navbar from './components/navbar.vue'
 </script>
 
 <template>
+  <Navbar />
   <RouterView />
 </template>
 

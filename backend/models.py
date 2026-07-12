@@ -139,7 +139,7 @@ class Application (db.Model):
     feedback = Column(String(255), default="No feedback provided")
     interview_date = Column(Date, nullable=True)
     offer_letter_link = Column(String(255), nullable=True)
-    
+    blacklist_status = Column(Boolean, default=False)
     def to_dict(self):
         return {
             'application_id': self.application_id,
@@ -162,6 +162,7 @@ class Application (db.Model):
             'offer_letter_link': self.offer_letter_link,
             'student_cgpa': self.student.CGPA,
             'student_year': self.student.year,
+            'blacklist_status': self.blacklist_status
         }
 
     

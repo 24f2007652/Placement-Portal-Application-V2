@@ -3,7 +3,7 @@ from flask_restful import Resource
 from models import db, User, Placement as PlacementModel, Role, Job_position, Company,ApprovalStatus
 from flask_jwt_extended import jwt_required, get_jwt_identity 
 from datetime import date
-
+from extensions import cache
 
 class Placement(Resource):
 
@@ -54,6 +54,8 @@ class Placement(Resource):
         )
         db.session.add(new_placement)
         db.session.commit()
+        cache.delete("company-dashboard")
+        cache.delete("student-dashboard")
         return {'message' : 'Placement Added Successfully!'}, 201
     
     @jwt_required()
@@ -69,6 +71,7 @@ class Placement(Resource):
             return {'message' : 'Invalid Placement'}, 403
         db.session.delete(placement)
         db.session.commit()
+        cache.delete("company-dashboard")
         return {'message' : 'Placement Deleted Successfully!'}, 200
     
     @jwt_required()
@@ -89,6 +92,7 @@ class Placement(Resource):
                 placement.status = data.get('status')
             
             db.session.commit()
+            cache.delete("company-dashboard")
         
         except Exception as e :
             db.session.rollback()

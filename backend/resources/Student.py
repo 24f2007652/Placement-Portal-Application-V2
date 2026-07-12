@@ -4,6 +4,7 @@ from models import User, Role, Student as StudentModel,db,Application,Placement,
 from flask import request
 import os 
 from werkzeug.utils import secure_filename
+from extensions import cache
 
 UPLOAD_FOLDER = "uploads/resumes"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -11,7 +12,7 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 class Student(Resource):
     @jwt_required()
-    
+    @cache.cached(key_prefix="student-dashboard", timeout=120)
     def get(self, student_id =None):
         current_user  = get_jwt_identity()
         print(f"Current user:  {current_user}")
@@ -23,7 +24,7 @@ class Student(Resource):
             placements = Placement.query.all()
             placement_ids = [app.placement_id for app in applications]
         
-        
+            #print(f"Student blacklist status: {student.blacklist_status}")
         
             if student and user.role == Role.student:
                 if student.blacklist_status:
@@ -80,6 +81,8 @@ class Student(Resource):
                 if data.get('blacklist_status') is not None:
                     student.blacklist_status = data.get('blacklist_status')
                     db.session.commit()
+                cache.delete("student-dashboard")
+                cache.delete("admin-dashboard")
                 
             else:
                 student_email = request.form.get('student_email')
@@ -128,6 +131,9 @@ class Student(Resource):
                         
                         
                 db.session.commit()
+                cache.delete("student-dashboard")
+                cache.delete("admin-dashboard")
+                cache.delete("company-dashboard")
                 
                 return{
                     'message': 'Student updated successfully'},200

@@ -10,6 +10,7 @@
             <h4 class="text-danger" v-if="current_application.company_blacklist_status">Company Blacklisted :(</h4>
             
             <p> Job Title : {{ current_application.job_title }} </p>
+            
             <span class="badge text-uppercase " 
             v-bind:class="{ 
                 'bg-success': current_application.status === 'approved' || current_application.status === 'shortlisted', 
@@ -17,6 +18,11 @@
                 'bg-danger': current_application.status === 'rejected' 
                 }">
                 {{ current_application.status }}
+            </span>
+
+            
+            <span :class="current_application.blacklist_status ? 'badge bg-danger' : 'badge bg-success'">
+              {{ current_application.blacklist_status ? 'Cancelled' : 'Active' }}
             </span>
         </div>
         <div class="card-body">

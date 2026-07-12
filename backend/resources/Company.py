@@ -2,11 +2,11 @@ from flask_restful import Resource
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from models import User, Role, Company as CompanyModel,db,Branch,Placement,Application,ApprovalStatus
 from flask import request
-
+from extensions import cache
 
 class Company(Resource):
     @jwt_required()
-    
+    @cache.cached(key_prefix="company-dashboard", timeout=120)
     def get(self):
         current_user  = get_jwt_identity()
         print(f"Current user:  {current_user}")
@@ -59,6 +59,9 @@ class Company(Resource):
                 company.blacklist_status = data.get('blacklist_status')
             
             db.session.commit()
+            cache.delete("company-dashboard")
+            cache.delete("admin-dashboard")
+            cache.delete("student-dashboard")
         
         except Exception as e :
             db.session.rollback()

@@ -1,8 +1,8 @@
 <template>
   <div class="container">
     <h1>Admin Dashboard</h1>
+    
 
-  
 
     <div class="row row-cols-1 row-cols-md-4 g-4 mb-4">
       <div class="col">
@@ -67,7 +67,11 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="company in filteredCompanies" :key="company.company_id">
+        <tr v-for="company in filteredCompanies" :key="company.company_id" :class="{ 
+                'table-success': company.approval_status === 'approved' , 
+                'table-warning': company.approval_status === 'pending', 
+                'table-danger': company.approval_status === 'rejected' 
+                }">
           <td>{{ company.company_id }}</td>
           <td>{{ company.company_name }}</td>
           <td>{{ company.hr_contact }}</td>
@@ -114,10 +118,13 @@
         </tr>
       </thead>
       <tbody>
-        <tr v-for="student in filteredStudents" :key="student.student_id">
+        <tr v-for="student in filteredStudents" :key="student.student_id" :class="{ 
+                'table-danger': student.blacklist_status === true, 
+                'table-success': student.blacklist_status === false
+                }">
           <td>{{ student.student_id }}</td>
           <td>{{ student.student_name }}</td>
-          <td>{{ student.branch }}</td>
+          <td class="text-uppercase">{{ student.branch }}</td>
           <td>
             <button @click="toggleStudentBlacklist(student)" class="btn btn-danger me-4">
               {{ student.blacklist_status ? 'Unblacklist' : 'Blacklist' }}
@@ -160,27 +167,48 @@
       </tbody>
     </table>
 
-    <h2>Applications</h2>
+    <h2>Applications History</h2>
     <table class="table table-bordered table-responsive table-hover">
       <thead class="table-dark">
         <tr>
           <th>Application ID</th>
-          <th>Student ID</th>
           <th>Placement ID</th>
+          <th>Company Name</th>
+          <th>Student Name</th>
           <th>Job Title</th>
+          <th>Created Date</th>
           <th>Status</th>
-          <th>Date</th>
+          <th>Blacklist Status</th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="application in applications" :key="application.application_id">
+        <tr v-for="application in applications" :key="application.application_id" 
+        :class="{ 
+                'table-success': application.status === 'approved' || application.status === 'shortlisted', 
+                'table-warning': application.status === 'pending', 
+                'table-danger': application.status === 'rejected' 
+                }">
           <td>{{ application.application_id }}</td>
-          <td>{{ application.student_id }}</td>
           <td>{{ application.placement_id }}</td>
+          <td>{{ application.company_name }}</td> 
+          <td>{{ application.student_name }}</td>
           <td>{{ application.job_title }}</td>
-          <td>{{ application.status }}</td>
           <td>{{ application.date }}</td>
-        </tr>
+          <td >
+            <span class="badge text-uppercase " 
+            :class="{ 
+                'bg-success': application.status === 'approved' || application.status === 'shortlisted', 
+                'bg-warning': application.status === 'pending', 
+                'bg-danger': application.status === 'rejected' 
+                }">
+                {{ application.status }}
+            </span>
+          </td>
+          <td class="text-center">
+            <span class="text-uppercase" :class="application.blacklist_status ? 'badge bg-danger' : 'badge bg-success'">
+              {{ application.blacklist_status ? 'Cancelled' : 'Active' }}
+            </span>
+          </td>        </tr>
       </tbody>
     </table>
   </div>
