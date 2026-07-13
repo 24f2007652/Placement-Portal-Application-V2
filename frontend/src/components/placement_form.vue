@@ -17,7 +17,7 @@
       <br />
 
       <label>Salary</label> <br />
-      <input class="form-control" type="text" v-model="salary" placeholder="Enter salary" />
+      <input class="form-control" type="number" v-model="salary" placeholder="Enter salary" />
       <br />
 
       <label>Skills Required</label><br />
@@ -31,7 +31,7 @@
       <label>CGPA</label><br />
       <input
         class="form-control"
-        type="text"
+        type="number"
         v-model="cgpa"
         placeholder="Enter CGPA"
       />
@@ -40,7 +40,7 @@
       <label>Year</label><br />
       <input
         class="form-control"
-        type="text"
+        type="number"
         v-model="year"
         placeholder="Enter year"
       />

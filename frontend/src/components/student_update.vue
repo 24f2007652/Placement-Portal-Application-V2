@@ -76,6 +76,7 @@ export default{
             student_id: this.student.student_id,
         }
     },
+    emits:['student_updated'],
     props : ['student','branches'],
     methods:{
         
@@ -105,6 +106,8 @@ export default{
                 },
                 
             )
+
+            this.$emit('student_updated')
 
         },
 

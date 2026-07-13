@@ -205,5 +205,6 @@ class Placement(db.Model):
             'year': self.year,
             'branch': self.branch.value,
             'application_deadline': self.application_deadline.isoformat(),
+            'applications_count': len(self.application) #type: ignore
         }
 

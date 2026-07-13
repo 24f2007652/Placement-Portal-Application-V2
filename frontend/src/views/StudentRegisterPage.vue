@@ -1,6 +1,6 @@
 <template>
   <div class="container  align-items-center">
-    <h1>Student registration</h1>
+    <h1 class="m-5 text-center">Student registration</h1>
     <form @submit.prevent="register" class="form-control w-100 m-auto">
       <div>
         <label class =" mb-2 mt-3">Name </label><br />

@@ -52,7 +52,7 @@ import student_application from '@/components/student_application_details.vue'
         
         </div>
     </div>
-    <student_update v-if="updateToggle" :student="student" :branches="branches" />
+    <student_update v-if="updateToggle" :student="student" :branches="branches" @student_updated="handlestudentupdate()" />
     <button class="btn btn-primary" @click="toggleUpdateForm()">Update Profile</button>
 
 
@@ -113,7 +113,7 @@ import student_application from '@/components/student_application_details.vue'
           <!-- <th>Application ID</th> -->
           <th>Company Name</th>
           <th>Job Title</th>
-          <th>Blacklist Status</th>
+          <th>Cancellation Status</th>
           <th>Action</th>
         </tr>
       </thead>
@@ -325,6 +325,12 @@ export default {
         console.error(error);
         alert("Failed to cancel application");
       }
+    },
+
+
+    handlestudentupdate() {
+      this.updateToggle = false
+      this.getDetails()
     },
 
   },

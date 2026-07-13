@@ -74,6 +74,8 @@ class Application(Resource):
         
                 db.session.commit()
                 cache.delete("company-dashboard")
+                cache.delete("student-dashboard")
+                cache.delete("admin-dashboard")
             if user.role == Role.student:
                 data = request.get_json()
                 if data.get('status') is not None :
@@ -82,6 +84,7 @@ class Application(Resource):
                     db.session.commit()
                     cache.delete("student-dashboard")
                     cache.delete("company-dashboard")
+                    cache.delete("admin-dashboard")
             return {'message' : 'Application status updated successfully!'}, 200
         except Exception as e :
             print("Error updating application status:", str(e))

@@ -1,37 +1,88 @@
 <template>
-  <div>
-    <h1>Company registration</h1>
-    <form @submit.prevent="register">
+  <div class="container align-items-center">
+    <h1 class="m-5 text-center">Company registration</h1>
+
+    <form @submit.prevent="register" class="form-control w-100 m-auto">
       <div>
-        <label>Company name </label><br />
-        <input type="text" v-model="formdata.company_name" required />
+        <label class="mb-2 mt-3">Company Name</label><br />
+        <input
+          class="form-control mb-2"
+          type="text"
+          v-model="formdata.company_name"
+          required
+          placeholder="Enter company name"
+        />
       </div>
+
       <div>
-        <label>Email </label><br />
-        <input type="email" v-model="formdata.email" required />
+        <label class="mb-2 mt-2">Email</label><br />
+        <input
+          class="form-control mb-3"
+          type="email"
+          v-model="formdata.email"
+          required
+          placeholder="Enter company email"
+        />
       </div>
+
       <div>
-        <label>Password </label><br />
-        <input type="password" v-model="formdata.password" required />
+        <label class="mb-2 mt-2">Password</label><br />
+        <input
+          class="form-control mb-3"
+          type="password"
+          v-model="formdata.password"
+          required
+          placeholder="Enter password"
+        />
       </div>
+
       <div>
-        <label>HR Contact </label><br />
-        <input type="text" v-model="formdata.hr_contact" required />
+        <label class="mb-2 mt-2">HR Contact</label><br />
+        <input
+          class="form-control mb-3"
+          type="text"
+          v-model="formdata.hr_contact"
+          required
+          placeholder="Enter HR contact"
+        />
       </div>
+
       <div>
-        <label>Profile </label><br />
-        <input type="text" v-model="formdata.profile" required />
+        <label class="mb-2 mt-2">Profile</label><br />
+        <input
+          class="form-control mb-3"
+          type="text"
+          v-model="formdata.profile"
+          required
+          placeholder="Enter company profile"
+        />
       </div>
+
       <div>
-        <label>Location </label><br />
-        <input type="text" v-model="formdata.location" required />
+        <label class="mb-2 mt-2">Location</label><br />
+        <input
+          class="form-control mb-3"
+          type="text"
+          v-model="formdata.location"
+          required
+          placeholder="Enter company location"
+        />
       </div>
+
       <div>
-        <label>Website </label><br />
-        <input type="text" v-model="formdata.website" required />
+        <label class="mb-2 mt-2">Website</label><br />
+        <input
+          class="form-control mb-3"
+          type="text"
+          v-model="formdata.website"
+          required
+          placeholder="Enter company website"
+        />
       </div>
-      <button type="submit">Submit</button>
+
+      <button type="submit" class="btn btn-primary">Submit</button>
     </form>
+
     <br />
   </div>
 </template>

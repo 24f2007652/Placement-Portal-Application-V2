@@ -54,7 +54,7 @@ import application_details from '@/components/application_details.vue'
               </div>
              
             </td>
-            <td>{{ applications_count }}</td>
+            <td>{{ placement.applications_count }}</td>
             <td>
               <button  class = "btn btn-danger" @click="deletePlacement(placement.placement_id)">Delete</button>
             </td>
@@ -91,7 +91,7 @@ import application_details from '@/components/application_details.vue'
         </tbody>
       </table>
     </div>
-    <div v-else>
+    <div v-if="company_details.blacklist_status">
       <p class="alert alert-danger">Your company is blacklisted.</p>
     </div>
   </div>

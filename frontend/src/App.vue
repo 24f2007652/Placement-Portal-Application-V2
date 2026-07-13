@@ -4,7 +4,8 @@ import Navbar from './components/navbar.vue'
 </script>
 
 <template>
-  <Navbar />
+  <Navbar v-if="!['/', '/login', '/company_register', '/student_register'].includes($route.path)" />
+  
   <RouterView />
 </template>
 

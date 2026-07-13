@@ -159,8 +159,8 @@
           <td>{{ placement.job_description }}</td>
           <td>{{ placement.job_salary }}</td>
           <td>
-            <button @click="deletePlacement(placement.placement_id)" class="btn btn-danger m-2">
-              Delete
+            <button @click="blacklistPlacement(placement.placement_id, placement.blacklist_status)" class="btn btn-danger m-2">
+              {{ placement.blacklist_status ? 'Unblacklist' : 'Blacklist' }}
             </button>
           </td>
         </tr>
@@ -178,7 +178,7 @@
           <th>Job Title</th>
           <th>Created Date</th>
           <th>Status</th>
-          <th>Blacklist Status</th>
+          <th>Cancellation Status</th>
         </tr>
       </thead>
       <tbody>
@@ -336,19 +336,22 @@ export default {
       }
     },
 
-    async deletePlacement(placement_id) {
+    async blacklistPlacement(placement_id, blacklist_status) {
       try {
         const token = localStorage.getItem('token')
-        const response = await axios.delete(`http://127.0.0.1:5000/placement/${placement_id}`, {
+        const newBlacklistStatus = !blacklist_status
+        const response = await axios.put(`http://127.0.0.1:5000/placement/${placement_id}`, {
+          blacklist_status: newBlacklistStatus,
+        }, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         })
-        alert('Placement deleted successfully!')
+        //alert('Placement blacklisted successfully!')
         this.getdetails()
       } catch (error) {
-        console.error('Error deleting placement: ', error)
-        alert('Error deleting placement!')
+        console.error('Error blacklisting placement: ', error)
+        alert('Error blacklisting placement!')
       }
     },
 
@@ -365,7 +368,8 @@ export default {
       }
       const lowerCaseSearch = this.search_company.toLowerCase()
       return this.companies.filter((company) => {
-        return company.company_name.toLowerCase().includes(lowerCaseSearch)
+        return company.company_name.toLowerCase().includes(lowerCaseSearch) ||
+        company.profile.toLowerCase().includes(lowerCaseSearch) 
       })
     },
 

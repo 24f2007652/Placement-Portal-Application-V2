@@ -10,7 +10,7 @@
         <th>Application ID</th>
         <th>Student Name</th>
         <th>Job Title</th>
-        <th>Blacklist Status</th>
+        <th>Cancellation Status</th>
         <th>Actions</th>
       </tr>
     </thead>

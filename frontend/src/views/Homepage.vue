@@ -8,8 +8,12 @@
         placement process efficiently.
     </p>
 
-    <RouterLink to="/register" class="btn btn-primary me-2">
-        Register
+    <RouterLink to="/company_register" class="btn btn-primary me-2">
+        Company Registeration
+    </RouterLink>
+    
+    <RouterLink to="/student_register" class="btn btn-primary me-2">
+        Student Registeration
     </RouterLink>
 
     <RouterLink to="/login" class="btn btn-success">
