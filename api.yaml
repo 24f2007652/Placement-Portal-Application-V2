@@ -1,0 +1,92 @@
+api:
+  - endpoint: /home
+    method: GET
+    description: Return backend home/health message
+
+  - endpoint: /login
+    method: POST
+    description: Authenticate user and generate JWT token
+
+  - endpoint: /student_register
+    method: POST
+    description: Register a new student
+
+  - endpoint: /company_register
+    method: POST
+    description: Register a new company
+
+  - endpoint: /student
+    method: GET
+    description: Fetch student dashboard/details
+
+  - endpoint: /student/{student_id}
+    method:
+      - GET
+      - PUT
+    description: Fetch or update a specific student
+
+  - endpoint: /admin
+    method: GET
+    description: Fetch admin dashboard/details
+
+  - endpoint: /admin/company/{company_id}
+    method:
+      - GET
+      - PUT
+    description: Fetch or update a specific company for admin actions
+
+  - endpoint: /company
+    method: GET
+    description: Fetch company dashboard/details
+
+  - endpoint: /company/{company_id}
+    method:
+      - GET
+      - PUT
+    description: Fetch or update a specific company
+
+  - endpoint: /placement
+    method:
+      - GET
+      - POST
+    description: Fetch all placements or create a new placement
+
+  - endpoint: /placement/{placement_id}
+    method:
+      - GET
+      - PUT
+      - DELETE
+    description: Fetch, update, or delete a specific placement
+
+  - endpoint: /application
+    method:
+      - GET
+      - POST
+    description: Fetch all applications or submit a new application
+
+  - endpoint: /application/{application_id}
+    method:
+      - GET
+      - PUT
+      - DELETE
+    description: Fetch, update, or delete a specific application
+
+  - endpoint: /student/export/{student_id}
+    method: POST
+    description: Trigger CSV export for a student's applications
+
+  - endpoint: /student/export/status/{task_id}
+    method: GET
+    description: Check the status of a CSV export job
+
+  - endpoint: /uploads/resumes/{filename}
+    method: GET
+    description: Serve uploaded student resume files
+
+  - endpoint: /uploads/offer_letters/{filename}
+    method: GET
+    description: Serve uploaded offer letter files
+
+  - endpoint: /download/uploads/offer_letters/{filename}
+    method: GET
+    description: Download an offer letter as an attachment
