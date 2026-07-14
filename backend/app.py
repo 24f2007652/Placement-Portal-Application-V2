@@ -1,6 +1,5 @@
 #This is the milestone 1.
 from flask import Flask, send_from_directory
-from seed_data import seed_database
 from models import db
 from flask_cors import CORS
 from flask_restful import Api
@@ -111,7 +110,6 @@ with app.app_context():
     cache.clear()
     #db.drop_all()
     db.create_all()
-    #seed_database()
     Admin.create_admin()
 
 
