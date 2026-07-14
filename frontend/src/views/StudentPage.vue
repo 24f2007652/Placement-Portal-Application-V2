@@ -214,7 +214,7 @@ export default {
 
     async apply_application(selected_placement_id) {
       const token = localStorage.getItem('token')
-      const flag= true
+      let flag= true
 
       
       if(this.applied_placement_ids.includes(selected_placement_id)){
